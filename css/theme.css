@@ -5777,7 +5777,7 @@ select {
  * muted, looping Vimeo background (cover-fitted), with title + intro in a
  * 40%-wide panel on the left. Between video and text sits a horizontal
  * gradient: solid at the left edge (hiding the video's very edge), ~80%
- * across the text panel, transparent by the right edge. Below md the panel
+ * across the text panel, transparent by the right edge. Below md the text
  * is full width and the gradient is a flat ~80% veil so the text stays legible.
  * --------------------------------------------------------------------- */
 
@@ -5831,16 +5831,18 @@ select {
 	}
 }
 
-.page-header__video-panel {
+.page-header__video-container {
 	position: relative;
-	width: 100%;
-	padding-block: calc(var(--nav-height, 5rem) + var(--space-4)) var(--space-5);
+	padding-block: calc(var(--nav-height, 4rem) + var(--space-4)) var(--space-5);
 	padding-inline: var(--space-4);
 }
 
+/* From md the container is a 40:60 grid and the text takes the 40, so it lines
+   up with the site's other .id-container content. */
 @media (min-width: 768px) {
-	.page-header__video-panel {
-		width: 40%;
+	.page-header__video-container {
+		display: grid;
+		grid-template-columns: 2fr 3fr;
 		padding-inline: var(--space-5);
 	}
 }

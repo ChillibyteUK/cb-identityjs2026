@@ -167,13 +167,15 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 			</div>
 		<?php endif; ?>
 		<div class="page-header__video-gradient" aria-hidden="true"></div>
-		<div class="page-header__video-panel">
-			<?php if ( $title ) : ?>
-				<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
-			<?php endif; ?>
-			<?php if ( $intro_text ) : ?>
-				<div class="page-header__intro page-header__video-intro hero-animate hero-animate--delay-1 <?php echo esc_attr( $intro_text_font_size ); ?>"><?php echo do_shortcode( wp_kses_post( $intro_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() sanitizes first; do_shortcode() only expands already-registered, trusted shortcodes against that sanitized result. ?></div>
-			<?php endif; ?>
+		<div class="id-container page-header__video-container">
+			<div class="page-header__video-panel">
+				<?php if ( $title ) : ?>
+					<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
+				<?php endif; ?>
+				<?php if ( $intro_text ) : ?>
+					<div class="page-header__intro page-header__video-intro hero-animate hero-animate--delay-1 <?php echo esc_attr( $intro_text_font_size ); ?>"><?php echo do_shortcode( wp_kses_post( $intro_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() sanitizes first; do_shortcode() only expands already-registered, trusted shortcodes against that sanitized result. ?></div>
+				<?php endif; ?>
+			</div>
 		</div>
 	<?php elseif ( $is_about ) : ?>
 		<div class="page-header__about-top">
