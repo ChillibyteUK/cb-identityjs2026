@@ -21,7 +21,8 @@
 		"backgroundScope": { "type": "string", "default": "full" },
 		"overlayId": { "type": "number", "default": 0 },
 		"vimeoId": { "type": "string", "default": "" },
-		"vimeoHash": { "type": "string", "default": "" }
+		"vimeoHash": { "type": "string", "default": "" },
+		"titleArtworkId": { "type": "number", "default": 0 }
 	},
 	"supports": {
 		"anchor": true,

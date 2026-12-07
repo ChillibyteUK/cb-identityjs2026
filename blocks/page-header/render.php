@@ -99,6 +99,7 @@ $is_about                = 'about-hero' === $header_variant;
 $is_video                = 'video' === $header_variant;
 $vimeo_id                = trim( (string) ( $attributes['vimeoId'] ?? '' ) );
 $vimeo_hash              = trim( (string) ( $attributes['vimeoHash'] ?? '' ) );
+$title_artwork_id        = absint( $attributes['titleArtworkId'] ?? 0 );
 $about_has_image         = $is_about && $background_url && 'full' === $background_scope;
 $plain_has_image         = $is_plain && $background_url && 'full' === $background_scope;
 // The plain variant draws its own parallax image (below), not the fixed full-scope one.
@@ -170,7 +171,15 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 		<div class="id-container page-header__video-container">
 			<div class="page-header__video-panel">
 				<?php if ( $title ) : ?>
-					<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
+					<?php if ( $title_artwork_id ) : ?>
+						<?php // Registered-trademark lockup: the supplied artwork is shown as-is (never re-typeset, so tracking/leading/kerning are exact). The Title stays the real, crawlable <h1> text, visually hidden; the image is aria-hidden so it isn't announced twice. ?>
+						<h1 class="page-header__video-title page-header__video-title--artwork hero-animate">
+							<span class="visually-hidden"><?php echo esc_html( preg_replace( '/\s*[\r\n]+\s*/', ' ', $title ) ); ?></span>
+							<?php echo wp_get_attachment_image( $title_artwork_id, 'full', false, array( 'class' => 'page-header__video-artwork', 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</h1>
+					<?php else : ?>
+						<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
+					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ( $intro_text ) : ?>
 					<div class="page-header__intro page-header__video-intro hero-animate hero-animate--delay-1 <?php echo esc_attr( $intro_text_font_size ); ?>"><?php echo do_shortcode( wp_kses_post( $intro_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() sanitizes first; do_shortcode() only expands already-registered, trusted shortcodes against that sanitized result. ?></div>

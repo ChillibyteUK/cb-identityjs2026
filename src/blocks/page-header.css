@@ -656,7 +656,7 @@
 /* ---------------------------------------------------------------------
  * Video variant (headerVariant: 'video') — a full-viewport-height hero over a
  * muted, looping Vimeo background (cover-fitted), with title + intro in a
- * 40%-wide panel on the left. Between video and text sits a horizontal
+ * panel on the left (full width on mobile, 70% on tablet, 50% on desktop). Between video and text sits a horizontal
  * gradient: solid at the left edge (hiding the video's very edge), ~80%
  * across the text panel, transparent by the right edge. Below md the text
  * is full width and the gradient is a flat ~80% veil so the text stays legible.
@@ -701,12 +701,25 @@
 	background: color-mix(in srgb, var(--col-bg) 80%, transparent);
 }
 
+/* The gradient's 80% stop sits at the right edge of the text column: 70% on
+   tablet, 50% on desktop (lg hardcoded, as elsewhere — keep in sync with
+   tokens.config.js). */
+.page-header--video {
+	--video-text-width: 70%;
+}
+
+@media (min-width: 992px) {
+	.page-header--video {
+		--video-text-width: 50%;
+	}
+}
+
 @media (min-width: 768px) {
 	.page-header__video-gradient {
 		background: linear-gradient(
 			to right,
 			var(--col-bg) 0%,
-			color-mix(in srgb, var(--col-bg) 80%, transparent) 40%,
+			color-mix(in srgb, var(--col-bg) 80%, transparent) var(--video-text-width),
 			transparent 100%
 		);
 	}
@@ -718,13 +731,19 @@
 	padding-inline: var(--space-4);
 }
 
-/* From md the container is a 40:60 grid and the text takes the 40, so it lines
-   up with the site's other .id-container content. */
+/* Text width: 100% on mobile, 70:30 from md (tablet), 50:50 from lg (desktop),
+   so it lines up with the site's other .id-container content. */
 @media (min-width: 768px) {
 	.page-header__video-container {
 		display: grid;
-		grid-template-columns: 2fr 3fr;
+		grid-template-columns: 7fr 3fr;
 		padding-inline: var(--space-5);
+	}
+}
+
+@media (min-width: 992px) {
+	.page-header__video-container {
+		grid-template-columns: 1fr 1fr;
 	}
 }
 
@@ -739,4 +758,21 @@
 
 .page-header__video-intro {
 	color: var(--col-text);
+}
+
+/* Title artwork (trademark lockup): shown exactly as supplied, never retypeset.
+   Scales with its column; the real title text is visually hidden in the h1. */
+.page-header__video-title--artwork {
+	margin: 0 0 var(--space-4);
+	line-height: 0;
+}
+
+.page-header__video-artwork {
+	display: block;
+	/* Fills its column (the full container width when stacked, the text
+	   column from md) up to a cap — not a viewport-based size, which left it
+	   small on phones. */
+	width: 100%;
+	max-width: 32rem;
+	height: auto;
 }

@@ -56,6 +56,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		overlayId,
 		vimeoId,
 		vimeoHash,
+		titleArtworkId,
 	} = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-identityjs2026-editor-block' } );
 	const backgroundUrl = useBackgroundUrl( backgroundId );
@@ -72,6 +73,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const isVideo = 'video' === headerVariant;
 	const isSimple = isPlain || isAbout || isVideo;
 	const overlayUrl = useBackgroundUrl( overlayId );
+	const titleArtworkUrl = useBackgroundUrl( titleArtworkId );
 
 	return (
 		<EditorBlockShell blockProps={ blockProps } clientId={ clientId } title="CB Page Header" textDomain="cb-identityjs2026">
@@ -93,7 +95,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 			{ isVideo && (
 				<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
-					<div style={ { flex: '50 1 0%' } }>
+					<div style={ { flex: '1 1 15rem' } }>
 						<TextControl
 							label={ __( 'Vimeo Video ID', 'cb-identityjs2026' ) }
 							value={ vimeoId }
@@ -101,7 +103,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ ( value ) => setAttributes( { vimeoId: value } ) }
 						/>
 					</div>
-					<div style={ { flex: '50 1 0%' } }>
+					<div style={ { flex: '1 1 15rem' } }>
 						<TextControl
 							label={ __( 'Vimeo Privacy Hash', 'cb-identityjs2026' ) }
 							value={ vimeoHash }
@@ -113,14 +115,40 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			) }
 
 			<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
-				<div style={ { flex: isSimple ? '1 1 100%' : '50 1 0%' } }>
+				<div style={ { flex: isSimple && ! isVideo ? '1 1 100%' : isVideo ? '1 1 15rem' : '50 1 0%' } }>
 					<TextareaControl
 						label={ __( 'Title', 'cb-identityjs2026' ) }
 						value={ title }
-						help={ __( 'Renders as the page\'s plain <h1> — one line per row.', 'cb-identityjs2026' ) }
+						help={ isVideo && titleArtworkId ? __( 'The page\'s <h1>. With Title Artwork set it is kept as real text, visually hidden behind the image.', 'cb-identityjs2026' ) : __( 'Renders as the page\'s plain <h1> — one line per row.', 'cb-identityjs2026' ) }
 						onChange={ ( value ) => setAttributes( { title: value } ) }
 					/>
 				</div>
+				{ isVideo && (
+					<div style={ { flex: '1 1 15rem' } }>
+						<label className="components-base-control__label cb-identityjs2026-editor-field__label">{ __( 'Title Artwork', 'cb-identityjs2026' ) }</label>
+						<MediaUploadCheck>
+							<MediaUpload
+								onSelect={ ( media ) => setAttributes( { titleArtworkId: media.id } ) }
+								allowedTypes={ [ 'image' ] }
+								value={ titleArtworkId }
+								render={ ( { open } ) => (
+									<div>
+										{ titleArtworkUrl && <img src={ titleArtworkUrl } alt="" style={ { maxWidth: '200px', display: 'block', marginBottom: '8px', background: '#0d0d0c' } } /> }
+										<Button variant="secondary" onClick={ open }>
+											{ titleArtworkUrl ? __( 'Replace Artwork', 'cb-identityjs2026' ) : __( 'Select Artwork', 'cb-identityjs2026' ) }
+										</Button>
+										{ titleArtworkUrl && (
+											<Button variant="tertiary" isDestructive onClick={ () => setAttributes( { titleArtworkId: 0 } ) }>
+												{ __( 'Remove', 'cb-identityjs2026' ) }
+											</Button>
+										) }
+									</div>
+								) }
+							/>
+						</MediaUploadCheck>
+						<p className="cb-identityjs2026-editor-field__help">{ __( 'Optional — a trademarked title lockup (SVG or PNG), shown exactly as supplied instead of typeset text.', 'cb-identityjs2026' ) }</p>
+					</div>
+				) }
 				{ ! isSimple && (
 					<div style={ { flex: '50 1 0%' } }>
 						<TextareaControl
