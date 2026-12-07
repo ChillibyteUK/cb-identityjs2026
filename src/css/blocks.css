@@ -1061,10 +1061,12 @@
 }
 
 /* "Line above column": a rule across just this column's own width, so it
-   stops at the gutters instead of running into them. */
-.content-builder__col--line-above {
-	border-top: 1px solid var(--content-builder-line-color);
-	padding-top: var(--space-3);
+   stops at the gutters instead of running into them. It is its own element
+   (not a border) so it can take part in the fade-up reveal. */
+.content-builder__col-line {
+	height: 1px;
+	margin-block-end: var(--space-3);
+	background: var(--content-builder-line-color);
 }
 
 @media (max-width: 767.98px) {
@@ -1482,12 +1484,12 @@
 /* Side-by-side columns: a Fixed/Parallax image that is the only module in its
  * column grows to the row's full height (the ratio frame is only its minimum),
  * so long text next to it doesn't leave the picture short. */
-.content-builder__col:has(> .content-builder__module--image:only-child > :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
+.content-builder__col:has(> .content-builder__module--image:is(:only-child, .content-builder__col-line + :last-child) > :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
 	display: flex;
 	flex-direction: column;
 }
 
-.content-builder__col > .content-builder__module--image:only-child:has(> :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
+.content-builder__col > .content-builder__module--image:is(:only-child, .content-builder__col-line + :last-child):has(> :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
 	display: flex;
 	flex: 1;
 	flex-direction: column;

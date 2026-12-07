@@ -698,7 +698,11 @@ endif;
 			?>
 			<div class="<?php echo esc_attr( implode( ' ', $row_classes ) ); ?>"<?php echo $row_style ? ' style="' . esc_attr( $row_style ) . '"' : ''; ?>>
 				<?php foreach ( $columns as $column_index => $column ) : ?>
-					<div class="content-builder__col<?php echo ! empty( $column['lineAbove'] ) ? ' content-builder__col--line-above' : ''; ?>" style="--content-builder-col-span: <?php echo esc_attr( $col_span_by_index( $column_layout, $column_index ) ); ?>;">
+					<div class="content-builder__col" style="--content-builder-col-span: <?php echo esc_attr( $col_span_by_index( $column_layout, $column_index ) ); ?>;">
+						<?php if ( ! empty( $column['lineAbove'] ) ) : ?>
+							<?php // The line reveals with the column's first module (same delay), so it fades up with it instead of sitting there beforehand. ?>
+							<div class="content-builder__col-line" aria-hidden="true" data-animate="fade-up" data-animate-delay="<?php echo esc_attr( $module_counter * 100 ); ?>"></div>
+						<?php endif; ?>
 						<?php foreach ( ( $column['modules'] ?? array() ) as $module ) : ?>
 							<?php cb_identityjs2026_content_builder_render_module( $module, $module_counter++ ); ?>
 						<?php endforeach; ?>
