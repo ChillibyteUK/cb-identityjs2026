@@ -71,11 +71,33 @@ if ( ! $stats ) {
 
 $root_classes = array( 'stat-block', 'stat-block--' . $layout );
 
+// Background behaviour: fixed (default, the original), normal (scrolls with
+// the page) or parallax (src/js/hero-parallax.js moves it at its own pace).
+$background_mode = in_array( $attributes['backgroundMode'] ?? 'fixed', array( 'normal', 'parallax' ), true ) ? $attributes['backgroundMode'] : 'fixed';
+$root_classes[]  = 'stat-block--bg-' . $background_mode;
+
 $background_url = $background_image_id ? wp_get_attachment_image_url( $background_image_id, 'full' ) : '';
 // Anchor-aware id + the background photo as an inline custom property (no <style> keyed to a generated id).
 $wrapper_args = array( 'class' => implode( ' ', $root_classes ) );
+if ( $background_url && 'parallax' === $background_mode ) {
+	$wrapper_args['data-hero-parallax'] = '';
+}
+$style_parts  = array();
 if ( $background_url ) {
-	$wrapper_args['style'] = '--stat-block-bg-url: url(\'' . esc_url( $background_url ) . '\');';
+	$style_parts[] = '--stat-block-bg-url: url(\'' . esc_url( $background_url ) . '\');';
+}
+// Optional padding choice (rem: 0 / 1.5 / 3 / 5, as Content Builder rows). Unset
+// keeps each layout's own default (stack 0 top / 3 bottom, columns 3 / 3).
+foreach ( array( 'paddingTop' => '--stat-block-pt', 'paddingBottom' => '--stat-block-pb' ) as $key => $prop ) {
+	if ( isset( $attributes[ $key ] ) && is_numeric( $attributes[ $key ] ) ) {
+		$pad = (float) $attributes[ $key ];
+		if ( in_array( $pad, array( 0.0, 1.5, 3.0, 5.0 ), true ) ) {
+			$style_parts[] = $prop . ': ' . $pad . 'rem;';
+		}
+	}
+}
+if ( $style_parts ) {
+	$wrapper_args['style'] = implode( ' ', $style_parts );
 }
 list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $attributes, 'stat-block-', $wrapper_args );
 ?>

@@ -1,0 +1,183 @@
+/*
+ * 3 Col Nav Cards — adapted from cb-identitygroup2026's cb-solutions-nav
+ * (_cb_solutions_nav.scss): same portrait image cards, bottom gradient that
+ * lifts on hover, title + arrow (rotates 45deg -> 0 on hover). Default colours
+ * are the brand's --col-bg / --col-text; Color supports override them.
+ */
+
+.nav-cards {
+	background-color: var(--col-bg);
+	color: var(--col-text);
+}
+
+.nav-cards__inner {
+	padding-block: var(--space-5);
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.nav-cards__inner {
+		padding-inline: var(--space-5);
+	}
+}
+
+.nav-cards__heading {
+	margin-block: 0 var(--space-4);
+	padding-block-end: var(--space-3);
+	border-block-end: 1px solid currentColor;
+	color: inherit;
+	text-wrap: balance;
+}
+
+.nav-cards__row {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--space-4);
+}
+
+/* 40:60 from md (hardcoded breakpoints here and below — keep in sync with
+   tokens.config.js). Below md the hover panel's heading is meaningless (no
+   hover), so only the default text is left, stacked above the cards. */
+@media (min-width: 768px) {
+	.nav-cards__row {
+		grid-template-columns: 2fr 3fr;
+	}
+}
+
+.nav-cards__intro-title {
+	margin: 0 0 var(--space-3);
+	font-size: var(--fs-500);
+	line-height: var(--lh-500);
+	font-weight: var(--fw-semibold);
+	color: inherit;
+	text-wrap: balance;
+}
+
+.nav-cards__intro-title[hidden] {
+	display: none;
+}
+
+.nav-cards__intro-text {
+	font-size: var(--fs-200);
+	line-height: var(--lh-200);
+	color: inherit;
+}
+
+.nav-cards__cards {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--space-3);
+}
+
+/* Cards: 1 column on phones, 2 up to lg, 3 from lg. */
+@media (min-width: 576px) {
+	.nav-cards__cards {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 992px) {
+	.nav-cards__cards {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+.nav-cards__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	aspect-ratio: 1;
+	overflow: hidden;
+	isolation: isolate;
+	color: #fff;
+	text-decoration: none;
+	background: var(--col-bg);
+}
+
+.nav-cards__card:hover,
+.nav-cards__card:focus-visible {
+	color: #fff;
+	text-decoration: none;
+}
+
+.nav-cards__card:focus-visible {
+	outline: 2px solid var(--col-accent);
+	outline-offset: 3px;
+}
+
+.nav-cards__card-media {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+.nav-cards__card-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		rgba(13, 13, 12, 0) 0%,
+		rgba(13, 13, 12, 0.18) 38%,
+		rgba(13, 13, 12, 0.72) 72%,
+		rgba(13, 13, 12, 0.96) 100%
+	);
+	transition: opacity var(--transition);
+}
+
+.nav-cards__card-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.nav-cards__card-title {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-block-start: auto;
+	padding: 1.1rem 1rem;
+	font-size: var(--fs-200);
+	line-height: var(--lh-200);
+	font-weight: var(--fw-semibold);
+	text-shadow: 0 1px 2px rgba(13, 13, 12, 0.45);
+	text-wrap: balance;
+}
+
+.nav-cards__card-title-text {
+	min-width: 0;
+}
+
+.nav-cards__card-arrow {
+	display: inline-flex;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+}
+
+.nav-cards__card-arrow svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+	transform: rotate(45deg);
+	transition: transform 180ms ease;
+}
+
+.nav-cards__card:hover .nav-cards__card-media::after,
+.nav-cards__card:focus-visible .nav-cards__card-media::after,
+.nav-cards__card.is-active .nav-cards__card-media::after {
+	opacity: 0;
+}
+
+.nav-cards__card:hover .nav-cards__card-arrow svg,
+.nav-cards__card:focus-visible .nav-cards__card-arrow svg,
+.nav-cards__card.is-active .nav-cards__card-arrow svg {
+	transform: rotate(0deg);
+}

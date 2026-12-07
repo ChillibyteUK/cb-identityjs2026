@@ -45,6 +45,20 @@
 	background: rgba(13, 13, 12, 0.65);
 }
 
+/* Background behaviour: fixed is the default above; normal scrolls with the page. */
+.stat-block--bg-normal::before {
+	background-attachment: scroll;
+}
+
+/* Parallax: the image layer is taller than the section and translated by
+   --hero-parallax-y (±120px, set by src/js/hero-parallax.js). */
+.stat-block--bg-parallax::before {
+	inset: -130px 0;
+	background-attachment: scroll;
+	transform: translateY(var(--hero-parallax-y, 0px));
+	will-change: transform;
+}
+
 @supports ( -webkit-touch-callout: none ) {
 	.stat-block::before {
 		background-attachment: scroll;
@@ -126,7 +140,8 @@
 	   a pb-5 (3rem) under the grid, before the section's own
 	   border-block-end — confirmed against that markup, this had no
 	   equivalent at all. */
-	padding-block-end: var(--space-5);
+	padding-block-start: var(--stat-block-pt, 0);
+	padding-block-end: var(--stat-block-pb, var(--space-5));
 }
 
 @media (min-width: 768px) {
@@ -173,7 +188,8 @@
 	   source wraps its own row in one. */
 	width: min(100%, 1920px);
 	margin-inline: auto;
-	padding: var(--space-5) var(--space-4);
+	padding-block: var(--stat-block-pt, var(--space-5)) var(--stat-block-pb, var(--space-5));
+	padding-inline: var(--space-4);
 }
 
 @media (min-width: 768px) {

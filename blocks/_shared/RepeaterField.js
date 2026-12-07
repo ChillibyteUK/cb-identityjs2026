@@ -162,8 +162,9 @@ function toSafeRichTextHtml( value, multiline ) {
  *                                  '100%' instead forces its own full-width line.
  * @param {Object}   props.emptyRow Shape of a freshly-added row, e.g. { stat: '', title: '' }.
  * @param {string}   [props.layout] 'row' (default) or 'column'.
+ * @param {string}   [props.addLabel] Text for the add button (default 'Add row').
  */
-export default function RepeaterField( { label, value, onChange, fields, emptyRow, layout = 'row' } ) {
+export default function RepeaterField( { label, value, onChange, fields, emptyRow, layout = 'row', addLabel } ) {
 	const isColumn = 'column' === layout;
 	const rows = value || [];
 
@@ -493,7 +494,7 @@ export default function RepeaterField( { label, value, onChange, fields, emptyRo
 			) ) }
 			</div>
 			<Button variant="primary" onClick={ addRow }>
-				{ __( 'Add row', 'cb-identityjs2026' ) }
+				{ addLabel || __( 'Add row', 'cb-identityjs2026' ) }
 			</Button>
 		</div>
 	);

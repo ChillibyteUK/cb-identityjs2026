@@ -2990,7 +2990,14 @@ select {
 	margin-top: 0;
 }
 
+.content-builder__row {
+	/* The row's effective top/bottom padding, for image bleed to reach past. */
+	--cb-row-pt-eff: 0px;
+	--cb-row-pb-eff: 0px;
+}
+
 .content-builder__row--pt {
+	--cb-row-pt-eff: var(--content-builder-row-pt, var(--space-4));
 	padding-top: var(--content-builder-row-pt, var(--space-4));
 }
 
@@ -3004,16 +3011,25 @@ select {
  * is always honoured.
  */
 .content-builder__row + .content-builder__row.content-builder__row--pt:not(.content-builder__row--pt-set) {
+	--cb-row-pt-eff: 0px;
 	padding-top: 0;
 }
 
 .content-builder__row--pb {
+	--cb-row-pb-eff: var(--content-builder-row-pb, var(--space-5));
 	padding-bottom: var(--content-builder-row-pb, var(--space-5));
 }
 
 .content-builder__col {
 	grid-column: span var(--content-builder-col-span, 12);
 	min-width: 0;
+}
+
+/* "Line above column": a rule across just this column's own width, so it
+   stops at the gutters instead of running into them. */
+.content-builder__col--line-above {
+	border-top: 1px solid var(--content-builder-line-color);
+	padding-top: var(--space-3);
 }
 
 @media (max-width: 767.98px) {
@@ -3406,6 +3422,116 @@ select {
 	max-width: 100%;
 }
 
+/* Bleed + Fixed/Parallax: the margin-based bleed above can't work on a ratio frame —
+ * `.ratio` fixes the width at 100% and takes its height from padding, so
+ * negative margins never enlarge the box. Instead the frame stays put and its
+ * clip window is pushed out over the section padding (negative clip-path
+ * insets), so the pinned image reaches the top, bottom and end edges. */
+:is(.content-builder__image-wrap--bleed, .content-builder__image-wrap--bleed-y):is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax) {
+	margin: 0;
+	overflow: visible;
+	/* The window grows by the --cb-bleed-* distances set below. */
+	clip-path: inset(
+		calc(-1 * var(--cb-bleed-top, 0px)) calc(-1 * var(--cb-bleed-end, 0px))
+		calc(-1 * var(--cb-bleed-bottom, 0px)) calc(-1 * var(--cb-bleed-start, 0px))
+	);
+}
+
+:is(.content-builder__image-wrap--bleed, .content-builder__image-wrap--bleed-y):is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax):dir(rtl) {
+	clip-path: inset(
+		calc(-1 * var(--cb-bleed-top, 0px)) calc(-1 * var(--cb-bleed-start, 0px))
+		calc(-1 * var(--cb-bleed-bottom, 0px)) calc(-1 * var(--cb-bleed-end, 0px))
+	);
+}
+
+/* Side-by-side columns: a Fixed/Parallax image that is the only module in its
+ * column grows to the row's full height (the ratio frame is only its minimum),
+ * so long text next to it doesn't leave the picture short. */
+.content-builder__col:has(> .content-builder__module--image:only-child > :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
+	display: flex;
+	flex-direction: column;
+}
+
+.content-builder__col > .content-builder__module--image:only-child:has(> :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax)) {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.content-builder__module--image > :is(.content-builder__image-wrap--fixed, .content-builder__image-wrap--parallax) {
+	flex: 1 0 auto;
+}
+
+/* Scroll effects (imageMotion). Fixed: a stationary background seen through
+ * the frame (iOS ignores attachment: fixed and just scrolls). Parallax: the
+ * <img> is 20% taller than the frame and translated by --cb-image-y
+ * (src/js/content-builder.js). */
+.content-builder__image-bg {
+	background: center / cover no-repeat fixed;
+}
+
+/* With JS (initContentBuilderImageFixed) the layer is viewport-sized and
+ * counter-translated against its frame, so the image is pinned to the whole
+ * viewport whatever transformed ancestor (scroll-animate) sits above it —
+ * native background-attachment: fixed silently degrades to "scroll" under
+ * any transformed ancestor. */
+.content-builder__image-wrap--fixed[data-fixed-ready] > .content-builder__image-bg {
+	top: 0;
+	/* Horizontally the layer is exactly the frame (plus any bleed), so the
+	   picture is cover-fitted and centred in the space it actually has — only
+	   vertically is it pinned to the viewport. */
+	inset-inline-start: calc(-1 * var(--cb-bleed-start, 0px));
+	width: calc(100% + var(--cb-bleed-start, 0px) + var(--cb-bleed-end, 0px));
+	height: var(--cb-fh, 100vh);
+	background-attachment: scroll;
+	transform: translate3d(0, var(--cb-fy, 0px), 0);
+	will-change: transform;
+}
+
+/* How far a bleeding frame's window extends. Edge bleed ("Bleed to edge"):
+ * top, bottom and end (both sides once the column stacks below md). Top &
+ * bottom only: just vertically, so the image stays inside its own column. */
+:is(.content-builder__image-wrap--bleed, .content-builder__image-wrap--bleed-y) {
+	/* Section padding plus the row's own top/bottom padding. */
+	--cb-bleed-top: calc(var(--space-5) + var(--cb-row-pt-eff, 0px));
+	--cb-bleed-bottom: calc(var(--space-5) + var(--cb-row-pb-eff, 0px));
+}
+
+.content-builder__image-wrap--bleed {
+	--cb-bleed-start: var(--space-4);
+	--cb-bleed-end: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.content-builder__image-wrap--bleed {
+		--cb-bleed-start: 0px;
+		--cb-bleed-end: var(--space-5);
+	}
+}
+
+.content-builder__image-wrap--parallax {
+	position: relative;
+}
+
+.content-builder__image-wrap--parallax img {
+	position: absolute;
+	inset: -10% 0 auto;
+	width: 100%;
+	height: 120%;
+	transform: translateY(var(--cb-image-y, 0%));
+	will-change: transform;
+}
+
+/* Parallax needs the picture itself to cover the extended window, plus 15%
+ * each way for the drift. */
+:is(.content-builder__image-wrap--bleed, .content-builder__image-wrap--bleed-y).content-builder__image-wrap--parallax img {
+	inset-block-start: calc(-15% - var(--cb-bleed-top, 0px));
+	inset-inline: calc(-1 * var(--cb-bleed-start, 0px)) auto;
+	width: calc(100% + var(--cb-bleed-start, 0px) + var(--cb-bleed-end, 0px));
+	max-width: none; /* the global img / .img-fluid max-width: 100% would cancel the extra width */
+	height: calc(130% + var(--cb-bleed-top, 0px) + var(--cb-bleed-bottom, 0px));
+}
+
 /* Pulls the image flush with the section's own outer edges — cancels the
  * same --space-4/--space-5 values .content-builder > .id-container pads
  * with, so it only reads correctly when this image is in the row that sits
@@ -3422,6 +3548,11 @@ select {
 	.content-builder__image-wrap--bleed {
 		margin-inline-end: calc(-1 * var(--space-5));
 	}
+}
+
+/* Top & bottom only (no horizontal leak into the gutters). */
+.content-builder__image-wrap--bleed-y {
+	margin-block: calc(-1 * var(--cb-bleed-top)) calc(-1 * var(--cb-bleed-bottom));
 }
 
 /* Bootstrap's own `.ratio`/`.ratio-*` utilities aren't in this theme —
@@ -4554,6 +4685,77 @@ select {
 	font-size: var(--fs-400);
 	font-weight: var(--fw-regular);
 	line-height: var(--lh-400);
+}
+
+/* --- src/blocks/logo-grid.css --- */
+/*
+ * Logo Grid — 6 columns on desktop, 4 on tablet, 2 on mobile; each logo is
+ * contained and centred in a fixed-ratio cell with padding around it.
+ * Breakpoints hardcoded (a custom property can't be read in @media) — keep
+ * in sync with tokens.config.js: md 768, lg 992.
+ */
+
+.logo-grid {
+	padding-block: var(--space-5);
+}
+
+.logo-grid .id-container {
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.logo-grid .id-container {
+		padding-inline: var(--space-5);
+	}
+}
+
+.logo-grid__grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.logo-grid__grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+@media (min-width: 992px) {
+	.logo-grid__grid {
+		grid-template-columns: repeat(6, 1fr);
+	}
+}
+
+.logo-grid__item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 3 / 2;
+	margin: 0;
+	padding: var(--space-3);
+}
+
+.logo-grid__logo {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: center;
+}
+
+/* Logo colour: a brightness(0) flattens any artwork (black, white, coloured)
+   to black; inverting that gives white. Transparent areas stay transparent. */
+.logo-grid--white .logo-grid__logo {
+	filter: brightness(0) invert(1);
+}
+
+.logo-grid--black .logo-grid__logo {
+	filter: brightness(0);
 }
 
 /* --- src/blocks/logo-marquee.css --- */
@@ -6026,6 +6228,20 @@ select {
 	background: rgba(13, 13, 12, 0.65);
 }
 
+/* Background behaviour: fixed is the default above; normal scrolls with the page. */
+.stat-block--bg-normal::before {
+	background-attachment: scroll;
+}
+
+/* Parallax: the image layer is taller than the section and translated by
+   --hero-parallax-y (±120px, set by src/js/hero-parallax.js). */
+.stat-block--bg-parallax::before {
+	inset: -130px 0;
+	background-attachment: scroll;
+	transform: translateY(var(--hero-parallax-y, 0px));
+	will-change: transform;
+}
+
 @supports ( -webkit-touch-callout: none ) {
 	.stat-block::before {
 		background-attachment: scroll;
@@ -6107,7 +6323,8 @@ select {
 	   a pb-5 (3rem) under the grid, before the section's own
 	   border-block-end — confirmed against that markup, this had no
 	   equivalent at all. */
-	padding-block-end: var(--space-5);
+	padding-block-start: var(--stat-block-pt, 0);
+	padding-block-end: var(--stat-block-pb, var(--space-5));
 }
 
 @media (min-width: 768px) {
@@ -6154,7 +6371,8 @@ select {
 	   source wraps its own row in one. */
 	width: min(100%, 1920px);
 	margin-inline: auto;
-	padding: var(--space-5) var(--space-4);
+	padding-block: var(--stat-block-pt, var(--space-5)) var(--stat-block-pb, var(--space-5));
+	padding-inline: var(--space-4);
 }
 
 @media (min-width: 768px) {
@@ -6448,6 +6666,191 @@ select {
 .testimonial.has-primary-black-background-color .testimonial__company {
 	color: var(--col-green-400);
 	background-color: var(--col-neutral-900);
+}
+
+/* --- src/blocks/three-col-nav-cards.css --- */
+/*
+ * 3 Col Nav Cards — adapted from cb-identitygroup2026's cb-solutions-nav
+ * (_cb_solutions_nav.scss): same portrait image cards, bottom gradient that
+ * lifts on hover, title + arrow (rotates 45deg -> 0 on hover). Default colours
+ * are the brand's --col-bg / --col-text; Color supports override them.
+ */
+
+.nav-cards {
+	background-color: var(--col-bg);
+	color: var(--col-text);
+}
+
+.nav-cards__inner {
+	padding-block: var(--space-5);
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.nav-cards__inner {
+		padding-inline: var(--space-5);
+	}
+}
+
+.nav-cards__heading {
+	margin-block: 0 var(--space-4);
+	padding-block-end: var(--space-3);
+	border-block-end: 1px solid currentColor;
+	color: inherit;
+	text-wrap: balance;
+}
+
+.nav-cards__row {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--space-4);
+}
+
+/* 40:60 from md (hardcoded breakpoints here and below — keep in sync with
+   tokens.config.js). Below md the hover panel's heading is meaningless (no
+   hover), so only the default text is left, stacked above the cards. */
+@media (min-width: 768px) {
+	.nav-cards__row {
+		grid-template-columns: 2fr 3fr;
+	}
+}
+
+.nav-cards__intro-title {
+	margin: 0 0 var(--space-3);
+	font-size: var(--fs-500);
+	line-height: var(--lh-500);
+	font-weight: var(--fw-semibold);
+	color: inherit;
+	text-wrap: balance;
+}
+
+.nav-cards__intro-title[hidden] {
+	display: none;
+}
+
+.nav-cards__intro-text {
+	font-size: var(--fs-200);
+	line-height: var(--lh-200);
+	color: inherit;
+}
+
+.nav-cards__cards {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--space-3);
+}
+
+/* Cards: 1 column on phones, 2 up to lg, 3 from lg. */
+@media (min-width: 576px) {
+	.nav-cards__cards {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 992px) {
+	.nav-cards__cards {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+.nav-cards__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	aspect-ratio: 1;
+	overflow: hidden;
+	isolation: isolate;
+	color: #fff;
+	text-decoration: none;
+	background: var(--col-bg);
+}
+
+.nav-cards__card:hover,
+.nav-cards__card:focus-visible {
+	color: #fff;
+	text-decoration: none;
+}
+
+.nav-cards__card:focus-visible {
+	outline: 2px solid var(--col-accent);
+	outline-offset: 3px;
+}
+
+.nav-cards__card-media {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+.nav-cards__card-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		rgba(13, 13, 12, 0) 0%,
+		rgba(13, 13, 12, 0.18) 38%,
+		rgba(13, 13, 12, 0.72) 72%,
+		rgba(13, 13, 12, 0.96) 100%
+	);
+	transition: opacity var(--transition);
+}
+
+.nav-cards__card-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.nav-cards__card-title {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-block-start: auto;
+	padding: 1.1rem 1rem;
+	font-size: var(--fs-200);
+	line-height: var(--lh-200);
+	font-weight: var(--fw-semibold);
+	text-shadow: 0 1px 2px rgba(13, 13, 12, 0.45);
+	text-wrap: balance;
+}
+
+.nav-cards__card-title-text {
+	min-width: 0;
+}
+
+.nav-cards__card-arrow {
+	display: inline-flex;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+}
+
+.nav-cards__card-arrow svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+	transform: rotate(45deg);
+	transition: transform 180ms ease;
+}
+
+.nav-cards__card:hover .nav-cards__card-media::after,
+.nav-cards__card:focus-visible .nav-cards__card-media::after,
+.nav-cards__card.is-active .nav-cards__card-media::after {
+	opacity: 0;
+}
+
+.nav-cards__card:hover .nav-cards__card-arrow svg,
+.nav-cards__card:focus-visible .nav-cards__card-arrow svg,
+.nav-cards__card.is-active .nav-cards__card-arrow svg {
+	transform: rotate(0deg);
 }
 
 /* --- src/blocks/video-unmute.css --- */

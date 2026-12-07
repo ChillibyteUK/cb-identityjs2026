@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { TextControl, ToggleControl, Button, SelectControl } from '@wordpress/components';
+import { TextControl, ToggleControl, Button, SelectControl, RadioControl } from '@wordpress/components';
 import EditorBlockShell from '../../_shared/EditorBlockShell';
 import RepeaterField from '../../_shared/RepeaterField';
 
@@ -24,6 +24,14 @@ import RepeaterField from '../../_shared/RepeaterField';
  *   (intro 40 / prefix 20 / value 20 / suffix 20) via RepeaterField's
  *   `width`, not the stacked 'column' layout.
  */
+const PADDING_OPTIONS = [ 0, 1.5, 3, 5 ].map( ( v ) => ( { label: String( v ), value: String( v ) } ) );
+
+const BACKGROUND_MODE_OPTIONS = [
+	{ label: __( 'Normal', 'cb-identityjs2026' ), value: 'normal' },
+	{ label: __( 'Fixed', 'cb-identityjs2026' ), value: 'fixed' },
+	{ label: __( 'Parallax', 'cb-identityjs2026' ), value: 'parallax' },
+];
+
 const STACK_FIELDS = [
 	{ name: 'value', label: __( 'Value', 'cb-identityjs2026' ), type: 'text', help: __( 'e.g. "300" or "17,000+"', 'cb-identityjs2026' ) },
 	{ name: 'descriptor', label: __( 'Descriptor', 'cb-identityjs2026' ), type: 'text' },
@@ -39,9 +47,12 @@ const COLUMN_FIELDS = [
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
 		layout,
+		paddingTop,
+		paddingBottom,
 		preTitle,
 		backgroundImageId,
 		backgroundImageUrl,
+		backgroundMode,
 		stats,
 		ctaMessage,
 		ctaLinkUrl,
@@ -63,6 +74,25 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				] }
 				onChange={ ( value ) => setAttributes( { layout: value } ) }
 			/>
+
+			<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
+				<div className="cb-identityjs2026-radio-inline">
+					<RadioControl
+						label={ __( 'Padding Top (rem)', 'cb-identityjs2026' ) }
+						selected={ String( paddingTop ?? ( isStack ? 0 : 3 ) ) }
+						options={ PADDING_OPTIONS }
+						onChange={ ( value ) => setAttributes( { paddingTop: Number( value ) } ) }
+					/>
+				</div>
+				<div className="cb-identityjs2026-radio-inline">
+					<RadioControl
+						label={ __( 'Padding Bottom (rem)', 'cb-identityjs2026' ) }
+						selected={ String( paddingBottom ?? 3 ) }
+						options={ PADDING_OPTIONS }
+						onChange={ ( value ) => setAttributes( { paddingBottom: Number( value ) } ) }
+					/>
+				</div>
+			</div>
 
 			<TextControl
 				label={ __( 'Pre-title', 'cb-identityjs2026' ) }
@@ -108,8 +138,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }
 					/>
 				</MediaUploadCheck>
+				{ backgroundImageUrl && (
+					<div className="cb-identityjs2026-radio-inline">
+						<RadioControl
+							label={ __( 'Background Behaviour', 'cb-identityjs2026' ) }
+							selected={ backgroundMode || 'fixed' }
+							options={ BACKGROUND_MODE_OPTIONS }
+							onChange={ ( value ) => setAttributes( { backgroundMode: value } ) }
+						/>
+					</div>
+				) }
 				<p className="cb-identityjs2026-editor-field__help">
-					{ __( 'Optional. Fixed/parallax behind the stats — falls back to a plain dark background when empty.', 'cb-identityjs2026' ) }
+					{ __( 'Optional. Normal scrolls with the page, Fixed stays put behind the stats, Parallax drifts slowly as you scroll. Plain dark background when empty.', 'cb-identityjs2026' ) }
 				</p>
 			</div>
 

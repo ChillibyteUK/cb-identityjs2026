@@ -11,8 +11,9 @@ import { initScrollAnimate } from './scroll-animate';
 import { initLenis } from './lenis-init';
 import { initFeatureOverlayParallax } from './feature-overlay-parallax';
 import { initHeroParallax } from './hero-parallax';
-import { initContentBuilderParallax, initContentBuilderImageHeights } from './content-builder';
+import { initContentBuilderParallax, initContentBuilderImageHeights, initContentBuilderImageParallax, initContentBuilderImageFixed } from './content-builder';
 import { initWorkIndex } from './work-index';
+import { initNavCards } from './nav-cards';
 import { initVideoUnmute } from './video-unmute';
 import { recordInitError } from './record-init-error';
 
@@ -45,6 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	safeInit(initStatCountUp);
 	safeInit(initContentBuilderParallax);
 	safeInit(initContentBuilderImageHeights);
+	safeInit(initContentBuilderImageParallax);
+	safeInit(initContentBuilderImageFixed);
 	safeInit(initWorkIndex);
+	safeInit(initNavCards);
 	safeInit(initVideoUnmute);
 });

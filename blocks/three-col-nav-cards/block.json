@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/three-col-nav-cards",
+	"title": "CB 3 Col Nav Cards",
+	"category": "cb-identityjs2026",
+	"icon": "screenoptions",
+	"attributes": {
+		"title": { "type": "string", "default": "" },
+		"placeholder": { "type": "string", "default": "" },
+		"cards": { "type": "array", "default": [] }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true,
+		"color": {
+			"text": true,
+			"background": true,
+			"gradient": false,
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}

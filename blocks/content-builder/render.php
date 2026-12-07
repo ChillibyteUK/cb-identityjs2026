@@ -391,8 +391,13 @@ if ( ! function_exists( 'cb_identityjs2026_content_builder_render_module' ) ) :
 				if ( 'contain' === $size ) {
 					$wrap_classes[] = 'content-builder__image-contain';
 				}
-				if ( ! empty( $module['imageBleedEdge'] ) ) {
+				// Bleed: none / vertical (top & bottom only) / edge (top, bottom and end).
+				// Modules saved with the old imageBleedEdge toggle count as 'edge'.
+				$bleed = $module['imageBleed'] ?? ( ! empty( $module['imageBleedEdge'] ) ? 'edge' : 'none' );
+				if ( 'edge' === $bleed ) {
 					$wrap_classes[] = 'content-builder__image-wrap--bleed';
+				} elseif ( 'vertical' === $bleed ) {
+					$wrap_classes[] = 'content-builder__image-wrap--bleed-y';
 				}
 				$wrap_style = '';
 				if ( 'native' === $aspect && 'contain' === $size ) {
@@ -402,15 +407,38 @@ if ( ! function_exists( 'cb_identityjs2026_content_builder_render_module' ) ) :
 						$wrap_style = sprintf( 'width: min(100%%, %dpx);', (int) $src[1] );
 					}
 				}
+				// Scroll effect: normal (default) / fixed / parallax. Both effects need a
+				// frame with a real height, so a Native-ratio image takes its own
+				// proportions as the frame; Contain is excluded (nothing to crop).
+				$motion = $module['imageMotion'] ?? 'normal';
+				$motion = ( in_array( $motion, array( 'fixed', 'parallax' ), true ) && 'contain' !== $size ) ? $motion : 'normal';
+				if ( 'normal' !== $motion ) {
+					$wrap_classes[] = 'content-builder__image-wrap--' . $motion;
+					if ( 'native' === $aspect ) {
+						$src = wp_get_attachment_image_src( $image_id, 'full' );
+						if ( $src && ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+							$wrap_classes[] = 'ratio';
+							$wrap_style    .= sprintf( '--cb-aspect-ratio: %s%%;', round( $src[2] / $src[1] * 100, 4 ) );
+						}
+					}
+				}
 				?>
-				<div class="<?php echo esc_attr( implode( ' ', $wrap_classes ) ); ?>" <?php echo $wrap_style ? 'style="' . esc_attr( $wrap_style ) . '"' : ''; ?>>
+				<div class="<?php echo esc_attr( implode( ' ', $wrap_classes ) ); ?>" <?php echo $wrap_style ? 'style="' . esc_attr( $wrap_style ) . '"' : ''; ?><?php echo 'parallax' === $motion ? ' data-image-parallax' : ''; ?>>
 					<?php
-					echo wp_get_attachment_image(
-						$image_id,
-						'full',
-						false,
-						array( 'class' => 'img-fluid content-builder__image' )
-					);
+					if ( 'fixed' === $motion ) {
+						$bg_url = wp_get_attachment_image_url( $image_id, 'full' );
+						$alt    = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
+						?>
+						<div class="content-builder__image-bg" role="img" aria-label="<?php echo esc_attr( $alt ); ?>" style="background-image: url('<?php echo esc_url( $bg_url ); ?>');"></div>
+						<?php
+					} else {
+						echo wp_get_attachment_image(
+							$image_id,
+							'full',
+							false,
+							array( 'class' => 'img-fluid content-builder__image' )
+						);
+					}
 					?>
 				</div>
 				<?php
@@ -670,7 +698,7 @@ endif;
 			?>
 			<div class="<?php echo esc_attr( implode( ' ', $row_classes ) ); ?>"<?php echo $row_style ? ' style="' . esc_attr( $row_style ) . '"' : ''; ?>>
 				<?php foreach ( $columns as $column_index => $column ) : ?>
-					<div class="content-builder__col" style="--content-builder-col-span: <?php echo esc_attr( $col_span_by_index( $column_layout, $column_index ) ); ?>;">
+					<div class="content-builder__col<?php echo ! empty( $column['lineAbove'] ) ? ' content-builder__col--line-above' : ''; ?>" style="--content-builder-col-span: <?php echo esc_attr( $col_span_by_index( $column_layout, $column_index ) ); ?>;">
 						<?php foreach ( ( $column['modules'] ?? array() ) as $module ) : ?>
 							<?php cb_identityjs2026_content_builder_render_module( $module, $module_counter++ ); ?>
 						<?php endforeach; ?>

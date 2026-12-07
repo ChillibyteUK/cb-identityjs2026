@@ -1,0 +1,69 @@
+/*
+ * Logo Grid — 6 columns on desktop, 4 on tablet, 2 on mobile; each logo is
+ * contained and centred in a fixed-ratio cell with padding around it.
+ * Breakpoints hardcoded (a custom property can't be read in @media) — keep
+ * in sync with tokens.config.js: md 768, lg 992.
+ */
+
+.logo-grid {
+	padding-block: var(--space-5);
+}
+
+.logo-grid .id-container {
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.logo-grid .id-container {
+		padding-inline: var(--space-5);
+	}
+}
+
+.logo-grid__grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.logo-grid__grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+@media (min-width: 992px) {
+	.logo-grid__grid {
+		grid-template-columns: repeat(6, 1fr);
+	}
+}
+
+.logo-grid__item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 3 / 2;
+	margin: 0;
+	padding: var(--space-3);
+}
+
+.logo-grid__logo {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: center;
+}
+
+/* Logo colour: a brightness(0) flattens any artwork (black, white, coloured)
+   to black; inverting that gives white. Transparent areas stay transparent. */
+.logo-grid--white .logo-grid__logo {
+	filter: brightness(0) invert(1);
+}
+
+.logo-grid--black .logo-grid__logo {
+	filter: brightness(0);
+}

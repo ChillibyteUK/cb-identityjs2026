@@ -119,6 +119,7 @@ export function emptyModule() {
 		imageId: 0,
 		imageAspectRatio: 'native',
 		imageSize: 'cover',
+		imageMotion: 'normal',
 		videoUrl: '',
 		qaRows: [],
 		qaLeadFirst: false,
@@ -145,6 +146,18 @@ export function emptyColumn() {
  * toggles' own values (--space-4 / --space-5), so rows saved with the legacy
  * hasPaddingTop/hasPaddingBottom booleans map straight onto them.
  */
+export const IMAGE_BLEED_OPTIONS = [
+	{ label: 'None', value: 'none' },
+	{ label: 'Top & bottom', value: 'vertical' },
+	{ label: 'To edge', value: 'edge' },
+];
+
+export const IMAGE_MOTION_OPTIONS = [
+	{ label: 'Normal', value: 'normal' },
+	{ label: 'Fixed', value: 'fixed' },
+	{ label: 'Parallax', value: 'parallax' },
+];
+
 export const ROW_PADDING_OPTIONS = [ 0, 1.5, 3, 5 ].map( ( value ) => ( { label: String( value ), value: String( value ) } ) );
 
 /**

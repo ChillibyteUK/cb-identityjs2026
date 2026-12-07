@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { SelectControl, RadioControl, Button } from '@wordpress/components';
+import { SelectControl, RadioControl, ToggleControl, Button } from '@wordpress/components';
 import { COLUMN_LAYOUT_OPTIONS, ROW_PADDING_OPTIONS, getRowPadding, emptyModule, emptyColumn, normalizeRowColumns } from './constants';
 import ModuleEditor from './ModuleEditor';
 
@@ -179,6 +179,15 @@ export default function RowEditor( { row, updateRow } ) {
 									&times;
 								</Button>
 							</div>
+						</div>
+
+						<div className="cb-identityjs2026-editor-field">
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'Line above column', 'cb-identityjs2026' ) }
+								checked={ !! column.lineAbove }
+								onChange={ ( value ) => updateColumn( columnIndex, { lineAbove: value } ) }
+							/>
 						</div>
 
 						{ modules.map( ( mod, moduleIndex ) => (

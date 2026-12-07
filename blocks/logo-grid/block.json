@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/logo-grid",
+	"title": "CB Logo Grid",
+	"category": "cb-identityjs2026",
+	"icon": "grid-view",
+	"attributes": {
+		"logos": { "type": "array", "default": [] },
+		"logoColour": { "type": "string", "default": "white" }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}

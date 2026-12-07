@@ -1,11 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { RichText, MediaUpload, MediaUploadCheck, ColorPalette, store as blockEditorStore } from '@wordpress/block-editor';
-import { TextControl, TextareaControl, SelectControl, ToggleControl, Button, Dropdown, ColorIndicator } from '@wordpress/components';
+import { TextControl, TextareaControl, SelectControl, ToggleControl, RadioControl, Button, Dropdown, ColorIndicator } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import RepeaterField from '../../_shared/RepeaterField';
 import {
 	MODULE_TYPE_OPTIONS,
+	IMAGE_MOTION_OPTIONS,
+	IMAGE_BLEED_OPTIONS,
 	FW_OPTIONS,
 	HEADING_FS_OPTIONS,
 	TEXT_FS_OPTIONS,
@@ -486,12 +488,26 @@ function ImageFields( { module: mod, updateModule } ) {
 					help={ __( '"Native" + "Contain" caps the image to its own real pixel width so it never upscales.', 'cb-identityjs2026' ) }
 				/>
 			</div>
-			<ToggleControl
-				label={ __( 'Bleed to edge', 'cb-identityjs2026' ) }
-				checked={ !! mod.imageBleedEdge }
-				onChange={ ( value ) => updateModule( { imageBleedEdge: value } ) }
-				help={ __( 'Removes the section’s own top/bottom/right padding so the image sits flush against those edges. Only looks right when this image is against that edge already — e.g. the row on the outside of the section, image column on the right.', 'cb-identityjs2026' ) }
-			/>
+			<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
+				<div className="cb-identityjs2026-radio-inline">
+					<RadioControl
+						label={ __( 'Scroll Effect', 'cb-identityjs2026' ) }
+						selected={ mod.imageMotion || 'normal' }
+						options={ IMAGE_MOTION_OPTIONS }
+						onChange={ ( value ) => updateModule( { imageMotion: value } ) }
+						help={ __( 'Fixed and Parallax crop the image, so they are ignored when Size is Contain.', 'cb-identityjs2026' ) }
+					/>
+				</div>
+				<div className="cb-identityjs2026-radio-inline">
+					<RadioControl
+						label={ __( 'Bleed', 'cb-identityjs2026' ) }
+						selected={ mod.imageBleed || ( mod.imageBleedEdge ? 'edge' : 'none' ) }
+						options={ IMAGE_BLEED_OPTIONS }
+						onChange={ ( value ) => updateModule( { imageBleed: value } ) }
+						help={ __( 'Top & bottom stays within its column; To edge also reaches the section’s end edge. Best with Fixed or Parallax.', 'cb-identityjs2026' ) }
+					/>
+				</div>
+			</div>
 		</>
 	);
 }

@@ -7,8 +7,11 @@
 	"icon": "chart-bar",
 	"attributes": {
 		"layout": { "type": "string", "default": "stack" },
+		"paddingTop": { "type": "number" },
+		"paddingBottom": { "type": "number" },
 		"preTitle": { "type": "string", "default": "" },
 		"backgroundImageId": { "type": "number", "default": 0 },
+		"backgroundMode": { "type": "string", "default": "fixed" },
 		"backgroundImageUrl": { "type": "string", "default": "" },
 		"stats": {
 			"type": "array",

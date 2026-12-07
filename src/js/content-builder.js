@@ -91,3 +91,76 @@ export function initContentBuilderImageHeights() {
 		});
 	}
 }
+
+/**
+ * Parallax for image modules set to the Parallax scroll effect: the image
+ * (20% taller than its frame) drifts ±8% of its own height as the frame
+ * crosses the viewport. Self-guarding like the background parallax above;
+ * static under reduced motion.
+ */
+export function initContentBuilderImageParallax() {
+	const frames = document.querySelectorAll('[data-image-parallax]');
+	if (!frames.length) return;
+
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (prefersReducedMotion || typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
+
+	window.gsap.registerPlugin(window.ScrollTrigger);
+
+	frames.forEach((frame) => {
+		window.gsap.fromTo(
+			frame,
+			{ '--cb-image-y': '-8%' },
+			{
+				'--cb-image-y': '8%',
+				ease: 'none',
+				scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+			}
+		);
+	});
+}
+
+/**
+ * "Fixed" image modules: pin the image vertically to the whole viewport and let
+ * the frame act as a window onto it. The image layer is as wide as the frame
+ * (so the picture is centred in it) and viewport-tall, translated by minus the
+ * frame's own viewport top on every scroll/
+ * resize (rAF-throttled, only while the frame is on screen). Done in JS
+ * because CSS background-attachment: fixed does nothing under a transformed
+ * ancestor, and the scroll-in animations transform every module.
+ */
+export function initContentBuilderImageFixed() {
+	const frames = Array.from(document.querySelectorAll('.content-builder__image-wrap--fixed'));
+	if (!frames.length) return;
+
+	const visible = new Set();
+	let queued = false;
+
+	const update = () => {
+		queued = false;
+		const vh = window.innerHeight;
+		visible.forEach((frame) => {
+			const rect = frame.getBoundingClientRect();
+			frame.style.setProperty('--cb-fh', `${vh}px`);
+			frame.style.setProperty('--cb-fy', `${-rect.top}px`);
+		});
+	};
+	const queue = () => {
+		if (!queued) {
+			queued = true;
+			requestAnimationFrame(update);
+		}
+	};
+
+	const observer = new IntersectionObserver((entries) => {
+		entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+		queue();
+	});
+	frames.forEach((frame) => {
+		frame.setAttribute('data-fixed-ready', '');
+		observer.observe(frame);
+	});
+
+	window.addEventListener('scroll', queue, { passive: true });
+	window.addEventListener('resize', queue);
+}
