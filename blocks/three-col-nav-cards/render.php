@@ -52,7 +52,7 @@ $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( '
 			</div>
 			<div class="nav-cards__cards">
 				<?php
-				foreach ( $cards as $card ) :
+				foreach ( $cards as $card_index => $card ) :
 					$url         = trim( (string) ( $card['link'] ?? '' ) );
 					// The link's title is the title printed on the card; the separate
 					// "Panel Title" heads the description in the left panel on hover.
@@ -72,6 +72,8 @@ $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( '
 					<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed 'a'/'div'. ?>
 						class="nav-cards__card"
 						data-nav-cards-card
+						data-animate="fade-up"
+						data-animate-delay="<?php echo esc_attr( ( $card_index % 3 ) * 100 ); ?>"
 						data-title="<?php echo esc_attr( $panel_title ); ?>"
 						data-description="<?php echo esc_attr( $description ); ?>"
 						<?php if ( $url ) : ?>

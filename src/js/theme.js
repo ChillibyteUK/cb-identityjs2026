@@ -13,6 +13,7 @@ import { initFeatureOverlayParallax } from './feature-overlay-parallax';
 import { initHeroParallax } from './hero-parallax';
 import { initContentBuilderParallax, initContentBuilderImageHeights, initContentBuilderImageParallax, initContentBuilderImageFixed } from './content-builder';
 import { initWorkIndex } from './work-index';
+import { initLogoGrid } from './logo-grid';
 import { initNavCards } from './nav-cards';
 import { initVideoUnmute } from './video-unmute';
 import { recordInitError } from './record-init-error';
@@ -40,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	safeInit(initNavScrollBackground);
 	safeInit(initHomeIntroAnimate);
 	safeInit(initTitleBarRevealAnimate, '.page-header__animated-title', '.page-header');
+	safeInit(initLogoGrid); // before scroll-animate: it sets each item's stagger delay
 	safeInit(initScrollAnimate);
 	safeInit(initFeatureOverlayParallax);
 	safeInit(initHeroParallax);

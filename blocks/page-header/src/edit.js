@@ -54,6 +54,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		backgroundId,
 		backgroundScope,
 		overlayId,
+		vimeoId,
+		vimeoHash,
 	} = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-identityjs2026-editor-block' } );
 	const backgroundUrl = useBackgroundUrl( backgroundId );
@@ -65,7 +67,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// likewise just title + intro + background (+ overlay image) + an optional text
 	// band: no animated title, scope choice or quote panel.
 	const isAbout = 'about-hero' === headerVariant;
-	const isSimple = isPlain || isAbout;
+	// Video Header: title + intro over a muted Vimeo background (the Background
+	// image is only its poster). No animated title, scope choice or secondary panel.
+	const isVideo = 'video' === headerVariant;
+	const isSimple = isPlain || isAbout || isVideo;
 	const overlayUrl = useBackgroundUrl( overlayId );
 
 	return (
@@ -80,10 +85,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					{ label: 'Service (e.g. FAQs)', value: 'service' },
 					{ label: 'Plain Hero (dark, parallax image)', value: 'plain' },
 					{ label: 'About (full-height hero)', value: 'about-hero' },
+					{ label: 'Video Header (full-height Vimeo)', value: 'video' },
 				] }
 				help={ __( 'Service is a distinctly smaller/tighter real treatment (identity\'s own Service Page Header) — confirmed live on identityglobal.com/faqs/. Plain Hero reproduces the legacy CB Plain Hero: a ruled title, an intro, and an optional parallax Background image. About (full-height hero) reproduces the legacy About Hero: a full-screen hero with the title between two rules, an optional Overlay Image, and the Secondary Text as a band at the bottom. Neither has an animated title or quote panel, so those fields are hidden.', 'cb-identityjs2026' ) }
 				onChange={ ( value ) => setAttributes( { headerVariant: value } ) }
 			/>
+
+			{ isVideo && (
+				<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
+					<div style={ { flex: '50 1 0%' } }>
+						<TextControl
+							label={ __( 'Vimeo Video ID', 'cb-identityjs2026' ) }
+							value={ vimeoId }
+							help={ __( 'Digits only, e.g. 1237270047. Plays muted, looping, full viewport height.', 'cb-identityjs2026' ) }
+							onChange={ ( value ) => setAttributes( { vimeoId: value } ) }
+						/>
+					</div>
+					<div style={ { flex: '50 1 0%' } }>
+						<TextControl
+							label={ __( 'Vimeo Privacy Hash', 'cb-identityjs2026' ) }
+							value={ vimeoHash }
+							help={ __( 'The h= value on private/unlisted videos.', 'cb-identityjs2026' ) }
+							onChange={ ( value ) => setAttributes( { vimeoHash: value } ) }
+						/>
+					</div>
+				</div>
+			) }
 
 			<div style={ { display: 'flex', flexWrap: 'wrap', gap: '12px' } }>
 				<div style={ { flex: isSimple ? '1 1 100%' : '50 1 0%' } }>
@@ -162,7 +189,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</MediaUploadCheck>
 				<p className="cb-identityjs2026-editor-field__help">
-					{ isSimple
+					{ isVideo
+						? __( 'Optional — a poster image shown behind the video while it loads.', 'cb-identityjs2026' )
+						: isSimple
 						? __( 'Optional — scrolls with a parallax effect behind the title (no tint).', 'cb-identityjs2026' )
 						: __( 'Full-bleed photo behind the whole header, with a dark tint over it.', 'cb-identityjs2026' ) }
 				</p>
@@ -211,7 +240,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				/>
 			) }
 
-			{ ! isPlain && (
+			{ ! isPlain && ! isVideo && (
 				<>
 					<SectionHeading>{ isAbout ? __( 'Secondary Text (bottom band)', 'cb-identityjs2026' ) : __( 'Secondary Panel', 'cb-identityjs2026' ) }</SectionHeading>
 

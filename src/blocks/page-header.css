@@ -653,3 +653,88 @@
 		line-height: var(--lh-300);
 	}
 }
+/* ---------------------------------------------------------------------
+ * Video variant (headerVariant: 'video') — a full-viewport-height hero over a
+ * muted, looping Vimeo background (cover-fitted), with title + intro in a
+ * 40%-wide panel on the left. Between video and text sits a horizontal
+ * gradient: solid at the left edge (hiding the video's very edge), ~80%
+ * across the text panel, transparent by the right edge. Below md the panel
+ * is full width and the gradient is a flat ~80% veil so the text stays legible.
+ * --------------------------------------------------------------------- */
+
+.page-header--video {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 100vh;
+	overflow: hidden;
+	background: var(--col-bg) var(--hero-bg, none) center / cover no-repeat;
+	color: var(--col-text);
+	isolation: isolate;
+}
+
+/* The frame is a size container so the iframe can cover it at 16:9 whatever
+   the frame's own shape (cqw/cqh are the frame's width/height). */
+.page-header__video-frame {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	container-type: size;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.page-header__video {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100cqw, calc(100cqh * 16 / 9));
+	height: max(100cqh, calc(100cqw * 9 / 16));
+	border: 0;
+	transform: translate(-50%, -50%);
+}
+
+.page-header__video-gradient {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: color-mix(in srgb, var(--col-bg) 80%, transparent);
+}
+
+@media (min-width: 768px) {
+	.page-header__video-gradient {
+		background: linear-gradient(
+			to right,
+			var(--col-bg) 0%,
+			color-mix(in srgb, var(--col-bg) 80%, transparent) 40%,
+			transparent 100%
+		);
+	}
+}
+
+.page-header__video-panel {
+	position: relative;
+	width: 100%;
+	padding-block: calc(var(--nav-height, 5rem) + var(--space-4)) var(--space-5);
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.page-header__video-panel {
+		width: 40%;
+		padding-inline: var(--space-5);
+	}
+}
+
+.page-header__video-title {
+	margin: 0 0 var(--space-4);
+	font-size: var(--fs-900);
+	line-height: var(--lh-900);
+	font-weight: var(--fw-semibold);
+	color: var(--col-text);
+	text-wrap: balance;
+}
+
+.page-header__video-intro {
+	color: var(--col-text);
+}

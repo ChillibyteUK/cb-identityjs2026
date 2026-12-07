@@ -27,7 +27,7 @@ $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => 'logo-grid
 	<div class="id-container">
 		<ul class="logo-grid__grid">
 			<?php foreach ( $logo_ids as $logo_id ) : ?>
-				<li class="logo-grid__item">
+				<li class="logo-grid__item" data-animate="fade-up">
 					<?php
 					echo wp_get_attachment_image(
 						$logo_id,

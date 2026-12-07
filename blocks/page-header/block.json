@@ -19,7 +19,9 @@
 		"quoteCompany": { "type": "string", "default": "" },
 		"backgroundId": { "type": "number", "default": 0 },
 		"backgroundScope": { "type": "string", "default": "full" },
-		"overlayId": { "type": "number", "default": 0 }
+		"overlayId": { "type": "number", "default": 0 },
+		"vimeoId": { "type": "string", "default": "" },
+		"vimeoHash": { "type": "string", "default": "" }
 	},
 	"supports": {
 		"anchor": true,

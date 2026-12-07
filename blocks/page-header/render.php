@@ -56,6 +56,15 @@
  * It ignores Animated Title and the secondary panel (their fields are hidden in
  * the editor) and always uses the full-scope background.
  *
+ * `headerVariant: 'video'` is a full-viewport-height hero over a muted, looping,
+ * cover-fitted Vimeo background (Vimeo ID + privacy hash, built with
+ * cb_identityjs2026_vimeo_src()'s background mode — always muted, no Unmute
+ * button). Title (h1) and intro sit in a 40%-wide panel on the left, over a
+ * horizontal gradient: solid at the left edge (hiding the video's very edge),
+ * ~80% across the text panel, transparent by the right edge. The Background
+ * image, if set, is only a poster behind the video while it loads. No animated
+ * title or secondary panel.
+ *
  * @package cb-identityjs2026
  */
 
@@ -87,11 +96,14 @@ $background_url = $background_id ? wp_get_attachment_image_url( $background_id, 
 // added.
 $is_plain                = 'plain' === $header_variant;
 $is_about                = 'about-hero' === $header_variant;
+$is_video                = 'video' === $header_variant;
+$vimeo_id                = trim( (string) ( $attributes['vimeoId'] ?? '' ) );
+$vimeo_hash              = trim( (string) ( $attributes['vimeoHash'] ?? '' ) );
 $about_has_image         = $is_about && $background_url && 'full' === $background_scope;
 $plain_has_image         = $is_plain && $background_url && 'full' === $background_scope;
 // The plain variant draws its own parallax image (below), not the fixed full-scope one.
-$background_is_full      = ! $is_plain && ! $is_about && $background_url && 'full' === $background_scope;
-$background_is_secondary = ! $is_about && $background_url && 'secondary' === $background_scope;
+$background_is_full      = ! $is_plain && ! $is_about && ! $is_video && $background_url && 'full' === $background_scope;
+$background_is_secondary = ! $is_about && ! $is_video && $background_url && 'secondary' === $background_scope;
 
 $root_classes = array( 'page-header' );
 if ( $background_is_full ) {
@@ -108,6 +120,9 @@ if ( $is_plain ) {
 }
 if ( $plain_has_image ) {
 	$root_classes[] = 'page-header--plain-has-image';
+}
+if ( $is_video ) {
+	$root_classes[] = 'page-header--video';
 }
 if ( $is_about ) {
 	$root_classes[] = 'page-header--about-hero';
@@ -130,6 +145,8 @@ if ( $background_is_full ) {
 	$wrapper_args['style'] = '--bg-url: url(\'' . esc_url( $background_url ) . '\');';
 } elseif ( $plain_has_image || $about_has_image ) {
 	$wrapper_args['style'] = '--hero-bg: url(' . esc_url_raw( $background_url ) . ');';
+} elseif ( $is_video && $background_url ) {
+	$wrapper_args['style'] = '--hero-bg: url(' . esc_url_raw( $background_url ) . ');'; // poster while the video loads.
 }
 list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $attributes, 'page-header-', $wrapper_args );
 
@@ -143,7 +160,22 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 	<link rel="preload" as="image" href="<?php echo esc_url( $background_url ); ?>" fetchpriority="high">
 <?php endif; ?>
 <section <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() already escapes. ?><?php echo $plain_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_attr()/esc_url_raw() above. ?>>
-	<?php if ( $is_about ) : ?>
+	<?php if ( $is_video ) : ?>
+		<?php if ( $vimeo_id ) : ?>
+			<div class="page-header__video-frame" aria-hidden="true">
+				<iframe class="page-header__video" src="<?php echo esc_url( cb_identityjs2026_vimeo_src( $vimeo_id, $vimeo_hash, 'background' ) ); ?>" title="" tabindex="-1" frameborder="0" allow="autoplay; fullscreen"></iframe>
+			</div>
+		<?php endif; ?>
+		<div class="page-header__video-gradient" aria-hidden="true"></div>
+		<div class="page-header__video-panel">
+			<?php if ( $title ) : ?>
+				<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
+			<?php endif; ?>
+			<?php if ( $intro_text ) : ?>
+				<div class="page-header__intro page-header__video-intro hero-animate hero-animate--delay-1 <?php echo esc_attr( $intro_text_font_size ); ?>"><?php echo do_shortcode( wp_kses_post( $intro_text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() sanitizes first; do_shortcode() only expands already-registered, trusted shortcodes against that sanitized result. ?></div>
+			<?php endif; ?>
+		</div>
+	<?php elseif ( $is_about ) : ?>
 		<div class="page-header__about-top">
 			<?php if ( $overlay_id ) : ?>
 				<div class="page-header__about-overlay-image-wrap">
@@ -214,7 +246,7 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 		</div>
 	</div>
 	<?php endif; ?>
-	<?php if ( $is_plain || $is_about ) : ?>
+	<?php if ( $is_plain || $is_about || $is_video ) : ?>
 		<?php // Plain Hero has no secondary panel, and About draws its own band above (their fields are hidden/handled in the editor). ?>
 	<?php elseif ( 'text' === $secondary_panel_type && $secondary_text ) : ?>
 		<div class="<?php echo $panel_class_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already esc_attr()'d above. ?>"<?php echo $panel_style_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_attr()/esc_url() above. ?>>
