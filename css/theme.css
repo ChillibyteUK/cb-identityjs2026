@@ -6146,7 +6146,7 @@ select {
 
 /* --- Column layout: CB Stat Hero's shape — CTA cell + intro/stat cells --- */
 
-.stat-block--column .stat-block__grid {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__grid {
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: var(--space-4);
@@ -6158,12 +6158,12 @@ select {
 }
 
 @media (min-width: 768px) {
-	.stat-block--column .stat-block__grid {
+	:is(.stat-block--column, .stat-block--columns-below) .stat-block__grid {
 		grid-template-columns: repeat(2, 1fr);
 		padding-inline: var(--space-5);
 	}
 
-	.stat-block--column .stat-block__cta-cell {
+	:is(.stat-block--column, .stat-block--columns-below) .stat-block__cta-cell {
 		grid-column: 1 / -1;
 	}
 }
@@ -6171,26 +6171,26 @@ select {
 /* `lg` hardcoded here — a custom property can't be read inside an @media
    condition, so this must stay in sync with tokens.config.js by hand. */
 @media (min-width: 992px) {
-	.stat-block--column .stat-block__grid {
+	:is(.stat-block--column, .stat-block--columns-below) .stat-block__grid {
 		grid-template-columns: repeat(12, 1fr);
 	}
 
-	.stat-block--column .stat-block__cta-cell {
+	:is(.stat-block--column, .stat-block--columns-below) .stat-block__cta-cell {
 		grid-column: span 4;
 	}
 
-	.stat-block--column .stat-block__item {
+	:is(.stat-block--column, .stat-block--columns-below) .stat-block__item {
 		grid-column: span 2;
 	}
 }
 
 /* Real source's own .id-button mb-5 (3rem) between button and title. */
-.stat-block--column .stat-block__cta {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__cta {
 	margin-block-end: var(--space-5);
 }
 
 /* Real source's own .stat-hero__cta-title: fs-400/fw-regular. */
-.stat-block--column .stat-block__cta-message {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__cta-message {
 	font-size: var(--fs-400);
 	line-height: var(--lh-400);
 	font-weight: var(--fw-regular);
@@ -6198,7 +6198,7 @@ select {
 }
 
 /* Real source's own .stat-hero__intro: fs-100/fw-regular, 1.5rem under it. */
-.stat-block--column .stat-block__intro {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__intro {
 	margin-block-end: 1.5rem;
 	font-size: var(--fs-100);
 	line-height: var(--lh-100);
@@ -6213,7 +6213,7 @@ select {
  * source's own hsl(var(--hsl-neutral-050) / 0.5) literal — same look,
  * one token binding instead of two.
  */
-.stat-block--column .stat-block__stat {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__stat {
 	display: flex;
 	align-items: baseline;
 	gap: 0.1em;
@@ -6226,9 +6226,9 @@ select {
 	color: #fff;
 }
 
-.stat-block--column .stat-block__stat-prefix,
-.stat-block--column .stat-block__stat-value,
-.stat-block--column .stat-block__stat-suffix {
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__stat-prefix,
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__stat-value,
+:is(.stat-block--column, .stat-block--columns-below) .stat-block__stat-suffix {
 	display: inline-block;
 }
 
@@ -6280,6 +6280,35 @@ select {
    styling the spec's own token binding calls for — .stat-block__cta is
    just the block-scoped hook, not a second source of truth for those
    colours. */
+
+/*
+ * --- Columns (intro below): same counter cards, intro under the stat ---
+ * Four stats sit 25:25:25:25 from md up (the CTA cell, if any, takes a full
+ * row above); two-up below that. The intro swaps its bottom margin for a top one.
+ */
+.stat-block--columns-below .stat-block__intro {
+	margin-block: 1.5rem 0;
+}
+
+@media (min-width: 768px) {
+	.stat-block--columns-below .stat-block__grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+
+@media (min-width: 992px) {
+	.stat-block--columns-below .stat-block__grid {
+		grid-template-columns: repeat(4, 1fr);
+	}
+
+	.stat-block--columns-below .stat-block__cta-cell {
+		grid-column: 1 / -1;
+	}
+
+	.stat-block--columns-below .stat-block__item {
+		grid-column: auto;
+	}
+}
 
 /* --- src/blocks/testimonial.css --- */
 /*

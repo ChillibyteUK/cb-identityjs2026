@@ -40,7 +40,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$layout               = 'column' === ( $attributes['layout'] ?? 'stack' ) ? 'column' : 'stack';
+$layout_attr          = $attributes['layout'] ?? 'stack';
+$layout               = in_array( $layout_attr, array( 'column', 'columns-below' ), true ) ? $layout_attr : 'stack';
+// Both counter-card layouts share fields/markup; `columns-below` only moves the intro under the stat (CSS/DOM order).
+$is_column            = 'stack' !== $layout;
+$intro_below          = 'columns-below' === $layout;
 $pre_title            = $attributes['preTitle'] ?? '';
 $background_image_id  = absint( $attributes['backgroundImageId'] ?? 0 );
 $stats                = is_array( $attributes['stats'] ?? null ) ? $attributes['stats'] : array();
@@ -52,8 +56,8 @@ $cta_link_target      = ! empty( $attributes['ctaLinkTarget'] );
 $stats = array_values(
 	array_filter(
 		$stats,
-		static function ( $stat ) use ( $layout ) {
-			if ( 'column' === $layout ) {
+		static function ( $stat ) use ( $is_column ) {
+			if ( $is_column ) {
 				return ! empty( $stat['value'] ) || ! empty( $stat['intro'] ) || ! empty( $stat['prefix'] ) || ! empty( $stat['suffix'] );
 			}
 			return ! empty( $stat['value'] ) || ! empty( $stat['descriptor'] );
@@ -83,7 +87,7 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 	<?php endif; ?>
 
 	<div class="stat-block__grid">
-		<?php if ( 'column' === $layout && ( $cta_message || ( $cta_link_url && $cta_link_text ) ) ) : ?>
+		<?php if ( $is_column && ( $cta_message || ( $cta_link_url && $cta_link_text ) ) ) : ?>
 			<div class="stat-block__cta-cell">
 				<?php if ( $cta_link_url && $cta_link_text ) : ?>
 					<a
@@ -101,14 +105,14 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 		<?php endif; ?>
 		<?php foreach ( $stats as $stat ) : ?>
 			<?php
-			$intro      = 'column' === $layout ? ( $stat['intro'] ?? '' ) : '';
-			$prefix     = 'column' === $layout ? ( $stat['prefix'] ?? '' ) : '';
+			$intro      = $is_column ? ( $stat['intro'] ?? '' ) : '';
+			$prefix     = $is_column ? ( $stat['prefix'] ?? '' ) : '';
 			$value      = $stat['value'] ?? '';
-			$suffix     = 'column' === $layout ? ( $stat['suffix'] ?? '' ) : '';
+			$suffix     = $is_column ? ( $stat['suffix'] ?? '' ) : '';
 			// Stack-only: a descriptor typed in stack mode stays stored on the
 			// row (switching back restores it) but never outputs in column
 			// mode — the hero has no such line.
-			$descriptor = 'column' === $layout ? '' : ( $stat['descriptor'] ?? '' );
+			$descriptor = $is_column ? '' : ( $stat['descriptor'] ?? '' );
 			// Hero parity: a purely numeric value animates via data-stat-target
 			// (see stat-count-up.js). Anything else (e.g. legacy rows with the
 			// suffix typed into the value itself, "40+") renders statically so
@@ -117,10 +121,10 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 			$is_numeric    = '' !== $numeric_value && is_numeric( $numeric_value );
 			?>
 			<div class="stat-block__item">
-				<?php if ( $intro ) : ?>
+				<?php if ( $intro && ! $intro_below ) : ?>
 					<div class="stat-block__intro"><?php echo esc_html( $intro ); ?></div>
 				<?php endif; ?>
-				<?php if ( 'column' === $layout ) : ?>
+				<?php if ( $is_column ) : ?>
 					<div class="stat-block__stat">
 						<?php if ( '' !== (string) $prefix ) : ?>
 							<span class="stat-block__stat-prefix"><?php echo esc_html( $prefix ); ?></span>
@@ -137,6 +141,9 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 				<?php else : ?>
 					<div class="stat-block__value"><?php echo esc_html( $value ); ?></div>
 				<?php endif; ?>
+				<?php if ( $intro && $intro_below ) : ?>
+					<div class="stat-block__intro"><?php echo esc_html( $intro ); ?></div>
+				<?php endif; ?>
 				<?php if ( $descriptor ) : ?>
 					<div class="stat-block__descriptor"><?php echo esc_html( $descriptor ); ?></div>
 				<?php endif; ?>
@@ -144,7 +151,7 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 		<?php endforeach; ?>
 	</div>
 
-	<?php if ( 'stack' === $layout && ( $cta_message || ( $cta_link_url && $cta_link_text ) ) ) : ?>
+	<?php if ( ! $is_column && ( $cta_message || ( $cta_link_url && $cta_link_text ) ) ) : ?>
 		<div class="stat-block__cta-row">
 			<div class="id-container stat-block__cta-row-inner">
 				<?php if ( $cta_message ) : ?>

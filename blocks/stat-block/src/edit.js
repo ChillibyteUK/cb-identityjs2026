@@ -49,7 +49,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		ctaLinkTarget,
 	} = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-identityjs2026-editor-block' } );
-	const isStack = 'column' !== layout;
+	const isStack = 'column' !== layout && 'columns-below' !== layout;
 
 	return (
 		<EditorBlockShell blockProps={ blockProps } clientId={ clientId } title="CB Stat Block" textDomain="cb-identityjs2026">
@@ -59,6 +59,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				options={ [
 					{ label: __( 'Stack (case study — plain stat list)', 'cb-identityjs2026' ), value: 'stack' },
 					{ label: __( 'Column (counter cards — intro/prefix/suffix)', 'cb-identityjs2026' ), value: 'column' },
+					{ label: __( 'Columns (intro below)', 'cb-identityjs2026' ), value: 'columns-below' },
 				] }
 				onChange={ ( value ) => setAttributes( { layout: value } ) }
 			/>
