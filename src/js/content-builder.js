@@ -164,3 +164,49 @@ export function initContentBuilderImageFixed() {
 	window.addEventListener('scroll', queue, { passive: true });
 	window.addEventListener('resize', queue);
 }
+
+/**
+ * "To edge" bleed on Fixed/Parallax image modules: carry the image all the way
+ * to the viewport edge, not just to the section's padding (which stops short
+ * wherever the page is wider than the 1920px container). The distances are
+ * measured from the frame to the viewport and written to the same custom
+ * properties the CSS fallback sets — stacked (below md) it reaches both
+ * edges, otherwise only the end edge. Re-measured on resize.
+ */
+export function initContentBuilderImageBleed() {
+	const frames = Array.from(
+		document.querySelectorAll(
+			'.content-builder__image-wrap--bleed.content-builder__image-wrap--fixed, .content-builder__image-wrap--bleed.content-builder__image-wrap--parallax'
+		)
+	);
+	if (!frames.length) return;
+
+	const measure = () => {
+		const vw = document.documentElement.clientWidth;
+		const stacked = window.matchMedia('(max-width: 767.98px)').matches;
+		frames.forEach((frame) => {
+			const rect = frame.getBoundingClientRect();
+			const rtl = getComputedStyle(frame).direction === 'rtl';
+			const toLeft = Math.max(0, rect.left);
+			const toRight = Math.max(0, vw - rect.right);
+			const toStart = rtl ? toRight : toLeft;
+			const toEnd = rtl ? toLeft : toRight;
+			frame.style.setProperty('--cb-bleed-start', `${stacked ? toStart : 0}px`);
+			frame.style.setProperty('--cb-bleed-end', `${toEnd}px`);
+		});
+	};
+
+	let queued = false;
+	const queue = () => {
+		if (queued) return;
+		queued = true;
+		requestAnimationFrame(() => {
+			queued = false;
+			measure();
+		});
+	};
+
+	measure();
+	window.addEventListener('resize', queue);
+	window.addEventListener('load', queue);
+}

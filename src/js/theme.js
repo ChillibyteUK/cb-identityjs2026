@@ -11,7 +11,7 @@ import { initScrollAnimate } from './scroll-animate';
 import { initLenis } from './lenis-init';
 import { initFeatureOverlayParallax } from './feature-overlay-parallax';
 import { initHeroParallax } from './hero-parallax';
-import { initContentBuilderParallax, initContentBuilderImageHeights, initContentBuilderImageParallax, initContentBuilderImageFixed } from './content-builder';
+import { initContentBuilderParallax, initContentBuilderImageHeights, initContentBuilderImageParallax, initContentBuilderImageFixed, initContentBuilderImageBleed } from './content-builder';
 import { initWorkIndex } from './work-index';
 import { initLogoGrid } from './logo-grid';
 import { initNavCards } from './nav-cards';
@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	safeInit(initContentBuilderParallax);
 	safeInit(initContentBuilderImageHeights);
 	safeInit(initContentBuilderImageParallax);
+	safeInit(initContentBuilderImageBleed);
 	safeInit(initContentBuilderImageFixed);
 	safeInit(initWorkIndex);
 	safeInit(initNavCards);
