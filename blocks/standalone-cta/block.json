@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/standalone-cta",
+	"title": "CB Standalone CTA",
+	"category": "cb-identityjs2026",
+	"icon": "megaphone",
+	"attributes": {
+		"backgroundId": { "type": "number", "default": 0 },
+		"title": { "type": "string", "default": "" },
+		"content": { "type": "string", "default": "" },
+		"linkUrl": { "type": "string", "default": "" },
+		"linkText": { "type": "string", "default": "" },
+		"linkTarget": { "type": "boolean", "default": false },
+		"textColour": { "type": "string", "default": "dark" }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}

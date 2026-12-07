@@ -4303,6 +4303,76 @@
 	}
 }
 
+/* --- src/blocks/standalone-cta.css --- */
+/*
+ * Standalone CTA — a background image with a title, content and button over
+ * it; none of CB CTA's clipped foreground image or Site-Wide Settings lookup.
+ * Type sizes reuse CB CTA's tokens (--fs-cta-title / --fs-cta-content).
+ * Text colour is a plain choice: --dark = black text, --light = white.
+ */
+
+.standalone-cta {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: clamp(20rem, 38vw, 30rem);
+	background-color: var(--col-bg);
+	isolation: isolate;
+}
+
+.standalone-cta--has-image {
+	background: var(--col-bg) var(--standalone-cta-bg) center / cover no-repeat;
+}
+
+.standalone-cta--dark {
+	color: #0d0d0c;
+}
+
+.standalone-cta--light {
+	color: #fff;
+}
+
+.standalone-cta__inner {
+	padding-block: var(--space-5);
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.standalone-cta__inner {
+		padding-inline: var(--space-5);
+	}
+}
+
+.standalone-cta__body {
+	max-width: 50rem;
+}
+
+.standalone-cta__title {
+	margin: 0 0 var(--space-4);
+	font-family: var(--ff-heading);
+	font-size: var(--fs-cta-title);
+	font-weight: var(--fw-regular);
+	line-height: var(--lh-cta-title);
+	letter-spacing: var(--ls-cta-title);
+	color: inherit;
+}
+
+.standalone-cta__content {
+	margin: 0 0 var(--space-5);
+	font-family: var(--ff-body);
+	font-size: var(--fs-cta-content);
+	font-weight: var(--fw-light);
+	line-height: var(--lh-cta-content);
+	letter-spacing: var(--ls-cta-content);
+	color: inherit;
+	text-wrap: balance;
+}
+
+.standalone-cta__title:last-child,
+.standalone-cta__content:last-child {
+	margin-bottom: 0;
+}
+
 /* --- src/blocks/stat-block.css --- */
 /*
  * Stat Block — see identity-global-block-spec.md. Confirmed against
