@@ -44,6 +44,15 @@
 	}
 }
 
+.nav-cards__intro {
+	transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.nav-cards__intro.is-swapping {
+	opacity: 0;
+	transform: translateY(0.4rem);
+}
+
 .nav-cards__intro-title {
 	margin: 0 0 var(--space-3);
 	font-size: var(--fs-500);
@@ -93,6 +102,7 @@
 	color: #fff;
 	text-decoration: none;
 	background: var(--col-bg);
+	transition: opacity 300ms ease;
 }
 
 .nav-cards__card:hover,
@@ -125,7 +135,7 @@
 		rgba(13, 13, 12, 0.72) 72%,
 		rgba(13, 13, 12, 0.96) 100%
 	);
-	transition: opacity var(--transition);
+	transition: opacity 400ms ease;
 }
 
 .nav-cards__card-image {
@@ -133,6 +143,7 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	transition: transform 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
 .nav-cards__card-title {
@@ -167,13 +178,40 @@
 	height: 100%;
 	display: block;
 	transform: rotate(45deg);
-	transition: transform 180ms ease;
+	transition: transform 300ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* Hover: the image drifts in, the veil thins (not gone, so the title stays
+   legible), the arrow straightens and the siblings step back. */
+.nav-cards__card:hover .nav-cards__card-image,
+.nav-cards__card:focus-visible .nav-cards__card-image,
+.nav-cards__card.is-active .nav-cards__card-image {
+	transform: scale(1.06);
 }
 
 .nav-cards__card:hover .nav-cards__card-media::after,
 .nav-cards__card:focus-visible .nav-cards__card-media::after,
 .nav-cards__card.is-active .nav-cards__card-media::after {
-	opacity: 0;
+	opacity: 0.45;
+}
+
+@media (hover: hover) and (min-width: 768px) {
+	.nav-cards__cards.has-active .nav-cards__card:not(.is-active) {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nav-cards__card-image,
+	.nav-cards__card-arrow svg,
+	.nav-cards__intro,
+	.nav-cards__card {
+		transition: none;
+	}
+
+	.nav-cards__card.is-active .nav-cards__card-image {
+		transform: none;
+	}
 }
 
 .nav-cards__card:hover .nav-cards__card-arrow svg,

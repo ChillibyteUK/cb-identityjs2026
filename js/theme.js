@@ -950,16 +950,42 @@
 	    if (!text || !list || !cards.length) {
 	      return;
 	    }
-	    const show = (value, title = '') => {
-	      text.textContent = value;
+	    const panel = text.parentElement;
+	    const defaultHtml = text.innerHTML; // keeps the placeholder's line breaks
+	    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+	    let timer = 0;
+	    let current = null;
+
+	    // Crossfade: fade the panel out, swap the copy, fade back in. Rapid
+	    // card-to-card movement just retargets the pending swap.
+	    const show = (apply, key) => {
+	      if (key === current) {
+	        return;
+	      }
+	      current = key;
+	      const swap = () => {
+	        apply();
+	        panel.classList.remove('is-swapping');
+	      };
+	      clearTimeout(timer);
+	      if (reduced.matches) {
+	        swap();
+	        return;
+	      }
+	      panel.classList.add('is-swapping');
+	      timer = setTimeout(swap, 160);
+	    };
+	    const showDefault = () => {
+	      text.innerHTML = defaultHtml;
 	      if (heading) {
-	        heading.textContent = title;
-	        heading.hidden = !title;
+	        heading.textContent = '';
+	        heading.hidden = true;
 	      }
 	    };
 	    const reset = () => {
 	      cards.forEach(c => c.classList.remove('is-active'));
-	      show(text.dataset.default || '');
+	      list.classList.remove('has-active');
+	      show(showDefault, null);
 	    };
 	    cards.forEach(card => {
 	      const activate = () => {
@@ -968,7 +994,18 @@
 	        }
 	        cards.forEach(c => c.classList.remove('is-active'));
 	        card.classList.add('is-active');
-	        show(card.dataset.description || text.dataset.default || '', card.dataset.title || '');
+	        list.classList.add('has-active');
+	        show(() => {
+	          if (card.dataset.description) {
+	            text.textContent = card.dataset.description;
+	          } else {
+	            text.innerHTML = defaultHtml;
+	          }
+	          if (heading) {
+	            heading.textContent = card.dataset.title || '';
+	            heading.hidden = !card.dataset.title;
+	          }
+	        }, card);
 	      };
 	      card.addEventListener('mouseenter', activate);
 	      card.addEventListener('focus', activate);
