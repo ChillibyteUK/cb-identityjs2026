@@ -6922,12 +6922,18 @@ select {
 	gap: var(--space-4);
 }
 
-/* 40:60 from md (hardcoded breakpoints here and below — keep in sync with
+/* 50:50 from md, 1/3 : 2/3 from lg (hardcoded breakpoints here and below — keep in sync with
    tokens.config.js). Below md the hover panel's heading is meaningless (no
    hover), so only the default text is left, stacked above the cards. */
 @media (min-width: 768px) {
 	.nav-cards__row {
-		grid-template-columns: 2fr 3fr;
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (min-width: 992px) {
+	.nav-cards__row {
+		grid-template-columns: 1fr 2fr;
 	}
 }
 
