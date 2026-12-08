@@ -123,7 +123,12 @@ if ( $plain_has_image ) {
 	$root_classes[] = 'page-header--plain-has-image';
 }
 if ( $is_video ) {
+	$video_align = in_array( $attributes['videoAlign'] ?? 'middle', array( 'top', 'middle', 'bottom' ), true ) ? $attributes['videoAlign'] : 'middle';
+	$video_pad   = in_array( (int) ( $attributes['videoPadding'] ?? 10 ), array( 5, 10, 15 ), true ) ? (int) ( $attributes['videoPadding'] ?? 10 ) : 10;
+
 	$root_classes[] = 'page-header--video';
+	$root_classes[] = 'page-header--video-align-' . $video_align;
+	$root_classes[] = 'page-header--video-pad-' . $video_pad;
 }
 if ( $is_about ) {
 	$root_classes[] = 'page-header--about-hero';

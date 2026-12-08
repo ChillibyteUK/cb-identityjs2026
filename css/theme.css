@@ -5786,7 +5786,6 @@ select {
 .page-header--video {
 	position: relative;
 	display: flex;
-	align-items: center;
 	min-height: 100vh;
 	overflow: hidden;
 	background: var(--col-bg) var(--hero-bg, none) center / cover no-repeat;
@@ -5846,9 +5845,20 @@ select {
 	}
 }
 
+.page-header--video { --video-pad: 10vh; }
+.page-header--video-pad-5 { --video-pad: 5vh; }
+.page-header--video-pad-15 { --video-pad: 15vh; }
+
+/* Vertical Position (Top / Middle / Bottom) aligns the text block inside the
+   full-height hero; Edge Padding keeps it a set % of screen height off the
+   edge. The top padding never drops below the fixed header's clearance. */
+.page-header--video-align-top { align-items: flex-start; }
+.page-header--video-align-middle { align-items: center; }
+.page-header--video-align-bottom { align-items: flex-end; }
+
 .page-header__video-container {
 	position: relative;
-	padding-block: calc(var(--nav-height, 4rem) + var(--space-4)) var(--space-5);
+	padding-block: max(calc(var(--nav-height, 4rem) + var(--space-4)), var(--video-pad)) var(--video-pad);
 	padding-inline: var(--space-4);
 }
 
@@ -6895,6 +6905,17 @@ select {
 	text-wrap: balance;
 }
 
+/* Matches travel's h2: capped at 80vw on mobile, 50% from md. */
+.nav-cards__heading {
+	width: 80vw;
+}
+
+@media (min-width: 768px) {
+	.nav-cards__heading {
+		width: 50%;
+	}
+}
+
 .nav-cards__row {
 	display: grid;
 	grid-template-columns: 1fr;
@@ -6911,7 +6932,15 @@ select {
 }
 
 .nav-cards__intro {
+	padding-block: 1.5rem;
+	padding-inline: 0 1rem;
 	transition: opacity 160ms ease, transform 160ms ease;
+}
+
+@media (max-width: 991.98px) {
+	.nav-cards__intro {
+		padding-inline-end: 0;
+	}
 }
 
 .nav-cards__intro.is-swapping {
@@ -6920,9 +6949,12 @@ select {
 }
 
 .nav-cards__intro-title {
-	margin: 0 0 var(--space-3);
+	margin: 0 0 1.25rem;
 	font-size: var(--fs-500);
-	line-height: var(--lh-500);
+	/* Deliberately NOT the paired --lh-500: matches travel's solutions-nav
+	   title exactly (0.95 leading, -0.01em tracking). */
+	line-height: 0.95;
+	letter-spacing: var(--ls--10);
 	font-weight: var(--fw-semibold);
 	color: inherit;
 	text-wrap: balance;
@@ -6934,7 +6966,8 @@ select {
 
 .nav-cards__intro-text {
 	font-size: var(--fs-200);
-	line-height: var(--lh-200);
+	/* Travel's summary uses --lh-500 (1.25), not the paired --lh-200. */
+	line-height: var(--lh-500);
 	color: inherit;
 }
 
@@ -7022,7 +7055,7 @@ select {
 	margin-block-start: auto;
 	padding: 1.1rem 1rem;
 	font-size: var(--fs-200);
-	line-height: var(--lh-200);
+	line-height: 1.55; /* travel's --lh-normal */
 	font-weight: var(--fw-semibold);
 	text-shadow: 0 1px 2px rgba(13, 13, 12, 0.45);
 	text-wrap: balance;

@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { TextControl, TextareaControl, SelectControl, Button } from '@wordpress/components';
+import { TextControl, TextareaControl, SelectControl, RadioControl, Button } from '@wordpress/components';
 
 /**
  * Same real, confirmed rung set as Content Builder's own TEXT_FS_OPTIONS
@@ -57,6 +57,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		vimeoId,
 		vimeoHash,
 		titleArtworkId,
+		videoAlign,
+		videoPadding,
 	} = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-identityjs2026-editor-block' } );
 	const backgroundUrl = useBackgroundUrl( backgroundId );
@@ -109,6 +111,35 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							value={ vimeoHash }
 							help={ __( 'The h= value on private/unlisted videos.', 'cb-identityjs2026' ) }
 							onChange={ ( value ) => setAttributes( { vimeoHash: value } ) }
+						/>
+					</div>
+				</div>
+			) }
+
+			{ isVideo && (
+				<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
+					<div className="cb-identityjs2026-radio-inline">
+						<RadioControl
+							label={ __( 'Vertical Position', 'cb-identityjs2026' ) }
+							selected={ videoAlign || 'middle' }
+							options={ [
+								{ label: __( 'Top', 'cb-identityjs2026' ), value: 'top' },
+								{ label: __( 'Middle', 'cb-identityjs2026' ), value: 'middle' },
+								{ label: __( 'Bottom', 'cb-identityjs2026' ), value: 'bottom' },
+							] }
+							onChange={ ( value ) => setAttributes( { videoAlign: value } ) }
+						/>
+					</div>
+					<div className="cb-identityjs2026-radio-inline">
+						<RadioControl
+							label={ __( 'Edge Padding (% of screen height)', 'cb-identityjs2026' ) }
+							selected={ String( videoPadding ?? 10 ) }
+							options={ [
+								{ label: '5%', value: '5' },
+								{ label: '10%', value: '10' },
+								{ label: '15%', value: '15' },
+							] }
+							onChange={ ( value ) => setAttributes( { videoPadding: Number( value ) } ) }
 						/>
 					</div>
 				</div>

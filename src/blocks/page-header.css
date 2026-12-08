@@ -665,7 +665,6 @@
 .page-header--video {
 	position: relative;
 	display: flex;
-	align-items: center;
 	min-height: 100vh;
 	overflow: hidden;
 	background: var(--col-bg) var(--hero-bg, none) center / cover no-repeat;
@@ -725,9 +724,20 @@
 	}
 }
 
+.page-header--video { --video-pad: 10vh; }
+.page-header--video-pad-5 { --video-pad: 5vh; }
+.page-header--video-pad-15 { --video-pad: 15vh; }
+
+/* Vertical Position (Top / Middle / Bottom) aligns the text block inside the
+   full-height hero; Edge Padding keeps it a set % of screen height off the
+   edge. The top padding never drops below the fixed header's clearance. */
+.page-header--video-align-top { align-items: flex-start; }
+.page-header--video-align-middle { align-items: center; }
+.page-header--video-align-bottom { align-items: flex-end; }
+
 .page-header__video-container {
 	position: relative;
-	padding-block: calc(var(--nav-height, 4rem) + var(--space-4)) var(--space-5);
+	padding-block: max(calc(var(--nav-height, 4rem) + var(--space-4)), var(--video-pad)) var(--video-pad);
 	padding-inline: var(--space-4);
 }
 

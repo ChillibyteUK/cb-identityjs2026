@@ -22,7 +22,9 @@
 		"overlayId": { "type": "number", "default": 0 },
 		"vimeoId": { "type": "string", "default": "" },
 		"vimeoHash": { "type": "string", "default": "" },
-		"titleArtworkId": { "type": "number", "default": 0 }
+		"titleArtworkId": { "type": "number", "default": 0 },
+		"videoAlign": { "type": "string", "default": "middle" },
+		"videoPadding": { "type": "number", "default": 10 }
 	},
 	"supports": {
 		"anchor": true,
