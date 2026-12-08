@@ -132,7 +132,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</div>
 					<div className="cb-identityjs2026-radio-inline">
 						<RadioControl
-							label={ __( 'Edge Padding (% of screen height)', 'cb-identityjs2026' ) }
+							label={ __( 'Top & Bottom Padding (% of screen height)', 'cb-identityjs2026' ) }
 							selected={ String( videoPadding ?? 10 ) }
 							options={ [
 								{ label: '5%', value: '5' },
