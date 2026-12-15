@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/accordion",
+	"title": "CB Accordion",
+	"category": "cb-identityjs2026",
+	"icon": "list-view",
+	"attributes": {
+		"items": { "type": "array", "default": [] },
+		"numberFontSize": { "type": "string", "default": "fs-100" },
+		"numberFontWeight": { "type": "string", "default": "" },
+		"titleFontSize": { "type": "string", "default": "fs-500" },
+		"titleFontWeight": { "type": "string", "default": "" },
+		"subtitleFontSize": { "type": "string", "default": "fs-50" },
+		"subtitleFontWeight": { "type": "string", "default": "" },
+		"accentColour": { "type": "string", "default": "" },
+		"headerPadding": { "type": "number", "default": 0.75 },
+		"bodyPaddingTop": { "type": "number", "default": 0.5 },
+		"bodyPaddingBottom": { "type": "number", "default": 1.5 }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true,
+		"color": {
+			"text": true,
+			"background": true,
+			"gradient": false,
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}

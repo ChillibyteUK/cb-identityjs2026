@@ -29,8 +29,9 @@ import ModuleEditor from './ModuleEditor';
  * @param {Object}   props
  * @param {Object}   props.row
  * @param {Function} props.updateRow ( patch ) => void
+ * @param {Object}   [props.restrict] For embedding in another block: hidePadding (drop the row's own top/bottom padding controls), excludeModuleTypes, plainImages (see ModuleEditor).
  */
-export default function RowEditor( { row, updateRow } ) {
+export default function RowEditor( { row, updateRow, restrict = {} } ) {
 	const columns = normalizeRowColumns( row );
 
 	function updateColumns( next ) {
@@ -112,7 +113,7 @@ export default function RowEditor( { row, updateRow } ) {
 
 	return (
 		<div className="cb-identityjs2026-content-builder-row">
-			<div className="cb-identityjs2026-row-settings">
+			<div className={ restrict.hidePadding ? 'cb-identityjs2026-row-settings cb-identityjs2026-row-settings--single' : 'cb-identityjs2026-row-settings' }>
 				<div>
 					<SelectControl
 						label={ __( 'Column Layout', 'cb-identityjs2026' ) }
@@ -121,6 +122,7 @@ export default function RowEditor( { row, updateRow } ) {
 						onChange={ ( value ) => updateRow( { columnLayout: value } ) }
 					/>
 				</div>
+				{ ! restrict.hidePadding && (
 				<div className="cb-identityjs2026-radio-inline">
 					<RadioControl
 						label={ __( 'Padding Top (rem)', 'cb-identityjs2026' ) }
@@ -129,6 +131,8 @@ export default function RowEditor( { row, updateRow } ) {
 						onChange={ ( value ) => updateRow( { paddingTop: Number( value ) } ) }
 					/>
 				</div>
+				) }
+				{ ! restrict.hidePadding && (
 				<div className="cb-identityjs2026-radio-inline">
 					<RadioControl
 						label={ __( 'Padding Bottom (rem)', 'cb-identityjs2026' ) }
@@ -137,6 +141,7 @@ export default function RowEditor( { row, updateRow } ) {
 						onChange={ ( value ) => updateRow( { paddingBottom: Number( value ) } ) }
 					/>
 				</div>
+				) }
 			</div>
 			<p className="cb-identityjs2026-editor-field__help">
 				{ __(
@@ -223,7 +228,7 @@ export default function RowEditor( { row, updateRow } ) {
 										</Button>
 									</div>
 								</div>
-								<ModuleEditor module={ mod } updateModule={ ( patch ) => updateModule( columnIndex, moduleIndex, patch ) } />
+								<ModuleEditor module={ mod } restrict={ restrict } updateModule={ ( patch ) => updateModule( columnIndex, moduleIndex, patch ) } />
 							</div>
 						) ) }
 						<Button variant="secondary" onClick={ () => addModule( columnIndex ) }>

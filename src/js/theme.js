@@ -15,6 +15,9 @@ import { initContentBuilderParallax, initContentBuilderImageHeights, initContent
 import { initWorkIndex } from './work-index';
 import { initLogoGrid } from './logo-grid';
 import { initNavCards } from './nav-cards';
+import { initRadialInfographic } from './radial-infographic';
+import { initAccordion } from './accordion';
+import { initGantt } from './gantt';
 import { initVideoUnmute } from './video-unmute';
 import { recordInitError } from './record-init-error';
 
@@ -43,6 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	safeInit(initTitleBarRevealAnimate, '.page-header__animated-title', '.page-header');
 	safeInit(initLogoGrid); // before scroll-animate: it sets each item's stagger delay
 	safeInit(initScrollAnimate);
+	safeInit(initRadialInfographic);
+	safeInit(initAccordion);
+	safeInit(initGantt);
 	safeInit(initFeatureOverlayParallax);
 	safeInit(initHeroParallax);
 	safeInit(initStatCountUp);

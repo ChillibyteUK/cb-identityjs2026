@@ -1020,6 +1020,94 @@
 	}
 
 	/**
+	 * Radial Infographic: draw the lines when the figure scrolls into view. Adds
+	 * `.is-drawn` to the figure once, and the CSS (src/blocks/radial-infographic.css)
+	 * runs the centre pop-in, the spokes growing outward and the ring drawing
+	 * clockwise. Without IntersectionObserver the figure is just shown drawn.
+	 * Self-guarding: a no-op without the markup.
+	 */
+	function initRadialInfographic() {
+	  const figures = document.querySelectorAll('.radial-infographic__figure');
+	  if (!figures.length) return;
+	  if (typeof IntersectionObserver === 'undefined') {
+	    figures.forEach(figure => figure.classList.add('is-drawn'));
+	    return;
+	  }
+	  const observer = new IntersectionObserver(entries => {
+	    entries.forEach(entry => {
+	      if (entry.isIntersecting) {
+	        entry.target.classList.add('is-drawn');
+	        observer.unobserve(entry.target);
+	      }
+	    });
+	  }, {
+	    threshold: 0.35
+	  });
+	  figures.forEach(figure => observer.observe(figure));
+	}
+
+	/**
+	 * Accordion: open the item holding the URL's hash target (an anchor on the
+	 * block, or an id inside an item) on load and on hashchange. Items otherwise
+	 * start closed and are plain <details>, so nothing else needs script.
+	 */
+	function initAccordion() {
+	  if (!document.querySelector('.cb-accordion')) return;
+	  const openForHash = () => {
+	    const id = decodeURIComponent(window.location.hash.slice(1));
+	    if (!id) return;
+	    const target = document.getElementById(id);
+	    const item = target && target.closest('.cb-accordion__item');
+	    if (item && !item.open) {
+	      item.open = true;
+	      target.scrollIntoView();
+	    }
+	  };
+	  openForHash();
+	  window.addEventListener('hashchange', openForHash);
+	}
+
+	/**
+	 * Gantt: flag a chart as scrollable when it overflows its frame (shows the
+	 * arrow hint), and drop the hint for good after the first real scroll.
+	 */
+	function initGantt() {
+	  // Draw-on-load: reveal each chart once as it scrolls into view.
+	  const charts = document.querySelectorAll('.gantt');
+	  if ('IntersectionObserver' in window) {
+	    const io = new IntersectionObserver(entries => entries.forEach(entry => {
+	      if (entry.isIntersecting) {
+	        entry.target.classList.add('is-drawn');
+	        io.unobserve(entry.target);
+	      }
+	    }), {
+	      threshold: 0.25
+	    });
+	    charts.forEach(chart => io.observe(chart));
+	  } else {
+	    charts.forEach(chart => chart.classList.add('is-drawn'));
+	  }
+	  document.querySelectorAll('.gantt__frame').forEach(frame => {
+	    const scroller = frame.querySelector('.gantt__scroll');
+	    if (!scroller) return;
+	    const update = () => {
+	      frame.classList.toggle('is-scrollable', scroller.scrollWidth > scroller.clientWidth + 1);
+	    };
+	    scroller.addEventListener('scroll', () => {
+	      if (Math.abs(scroller.scrollLeft) > 8) frame.classList.add('has-scrolled');
+	    }, {
+	      passive: true
+	    });
+	    if (typeof ResizeObserver !== 'undefined') {
+	      new ResizeObserver(update).observe(scroller);
+	    } else {
+	      window.addEventListener('resize', update);
+	    }
+	    update();
+	  });
+	}
+
+	/**
 	 * Mute/Unmute toggle for Vimeo iframes (Media Panel hero mode, Case Study
 	 * Hero) — ported from Media Panel's former inline script. Each
 	 * .video-unmute[data-video-id] button controls the iframe with that id via
@@ -1076,6 +1164,9 @@
 	  safeInit(initTitleBarRevealAnimate, '.page-header__animated-title', '.page-header');
 	  safeInit(initLogoGrid); // before scroll-animate: it sets each item's stagger delay
 	  safeInit(initScrollAnimate);
+	  safeInit(initRadialInfographic);
+	  safeInit(initAccordion);
+	  safeInit(initGantt);
 	  safeInit(initFeatureOverlayParallax);
 	  safeInit(initHeroParallax);
 	  safeInit(initStatCountUp);

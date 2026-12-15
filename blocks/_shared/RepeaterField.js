@@ -139,7 +139,7 @@ function toSafeRichTextHtml( value, multiline ) {
  * @param {string}   props.label    Field group label.
  * @param {Object[]} props.value    Current rows.
  * @param {Function} props.onChange ( rows ) => void
- * @param {Object[]} props.fields   [ { name, label, type: 'text'|'number'|'textarea'|'richtext'|'image'|'file'|'link'|'radio'|'repeater', help, mimeTypes, linkTarget, options, multiline, subFields, subEmptyRow, subLayout } ]
+ * @param {Object[]} props.fields   [ { name, label, type: 'text'|'number'|'textarea'|'richtext'|'image'|'file'|'link'|'radio'|'repeater', help, prefix, sanitize, mimeTypes, linkTarget, options, multiline, subFields, subEmptyRow, subLayout } ]
  *                                  `linkTarget` (link fields only) adds an "open in new tab" toggle,
  *                                  storing `{name}Target` on the row — same opt-in shape as the
  *                                  top-level `link` field type's `link_target` option. `options`
@@ -163,8 +163,9 @@ function toSafeRichTextHtml( value, multiline ) {
  * @param {Object}   props.emptyRow Shape of a freshly-added row, e.g. { stat: '', title: '' }.
  * @param {string}   [props.layout] 'row' (default) or 'column'.
  * @param {string}   [props.addLabel] Text for the add button (default 'Add row').
+ * @param {number}   [props.maxRows] Hides the add button once this many rows exist.
  */
-export default function RepeaterField( { label, value, onChange, fields, emptyRow, layout = 'row', addLabel } ) {
+export default function RepeaterField( { label, value, onChange, fields, emptyRow, layout = 'row', addLabel, maxRows } ) {
 	const isColumn = 'column' === layout;
 	const rows = value || [];
 
@@ -440,15 +441,22 @@ export default function RepeaterField( { label, value, onChange, fields, emptyRo
 							);
 						}
 
+						// Optional `prefix` (a fixed leading glyph such as "#", drawn in CSS)
+						// and `sanitize` (v => cleaned value) for text fields.
 						return (
-							<TextControl
+							<div
 								key={ field.name }
-								label={ field.label }
-								hideLabelFromVision={ ! isColumn }
-								value={ row[ field.name ] || '' }
-								onChange={ ( v ) => updateRow( index, { [ field.name ]: v } ) }
-								help={ field.help }
-							/>
+								className={ field.prefix ? 'cb-identityjs2026-repeater-field__prefixed' : undefined }
+								style={ field.prefix ? { '--cb-prefix': JSON.stringify( field.prefix ) } : undefined }
+							>
+								<TextControl
+									label={ field.label }
+									hideLabelFromVision={ ! isColumn }
+									value={ row[ field.name ] || '' }
+									onChange={ ( v ) => updateRow( index, { [ field.name ]: field.sanitize ? field.sanitize( v ) : v } ) }
+									help={ field.help }
+								/>
+							</div>
 						);
 					} )();
 					if ( ! field.width ) {
@@ -493,9 +501,15 @@ export default function RepeaterField( { label, value, onChange, fields, emptyRo
 				</div>
 			) ) }
 			</div>
-			<Button variant="primary" onClick={ addRow }>
-				{ addLabel || __( 'Add row', 'cb-identityjs2026' ) }
-			</Button>
+			{ ( ! maxRows || ( value || [] ).length < maxRows ) ? (
+				<Button variant="primary" onClick={ addRow }>
+					{ addLabel || __( 'Add row', 'cb-identityjs2026' ) }
+				</Button>
+			) : (
+				<p className="cb-identityjs2026-editor-field__help">
+					{ __( 'Maximum reached.', 'cb-identityjs2026' ) }
+				</p>
+			) }
 		</div>
 	);
 }

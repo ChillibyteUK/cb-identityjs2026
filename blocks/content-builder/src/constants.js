@@ -14,6 +14,8 @@ export const COLUMN_LAYOUT_OPTIONS = [
 	{ label: 'Two Columns (50/50)', value: '6-6' },
 	{ label: 'One Third / Two Thirds', value: '4-8' },
 	{ label: 'Two Thirds / One Third', value: '8-4' },
+	{ label: 'Seven Twelfths / Five Twelfths', value: '7-5' },
+	{ label: 'Five Twelfths / Seven Twelfths', value: '5-7' },
 	{ label: 'Three Columns', value: '4-4-4' },
 	{ label: 'Four Columns', value: '3-3-3-3' },
 	{ label: 'One Quarter / Half / One Quarter', value: '3-6-3' },

@@ -1,9 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import { RichText, MediaUpload, MediaUploadCheck, ColorPalette, store as blockEditorStore } from '@wordpress/block-editor';
-import { TextControl, TextareaControl, SelectControl, ToggleControl, RadioControl, Button, Dropdown, ColorIndicator } from '@wordpress/components';
+import { RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
+import { TextControl, TextareaControl, SelectControl, ToggleControl, RadioControl, Button } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import RepeaterField from '../../_shared/RepeaterField';
+import { FsFwRow, HeadingColorDropdown } from '../../_shared/TypographyFields';
 import {
 	MODULE_TYPE_OPTIONS,
 	IMAGE_MOTION_OPTIONS,
@@ -30,13 +31,20 @@ import {
  * @param {Object}   props.module
  * @param {Function} props.updateModule ( patch ) => void
  */
-export default function ModuleEditor( { module: mod, updateModule } ) {
+export default function ModuleEditor( { module: mod, updateModule, restrict = {} } ) {
+	// `restrict` lets another block embed this editor with a narrower set:
+	// excludeModuleTypes hides module types from the picker; plainImages hides the
+	// image module's Scroll Effect / Bleed (which need a visible, scrolling frame).
+	const moduleTypeOptions = restrict.excludeModuleTypes
+		? MODULE_TYPE_OPTIONS.filter( ( option ) => ! restrict.excludeModuleTypes.includes( option.value ) )
+		: MODULE_TYPE_OPTIONS;
+
 	return (
 		<div className="cb-identityjs2026-content-builder-module">
 			<SelectControl
 				label={ __( 'Module Type', 'cb-identityjs2026' ) }
 				value={ mod.moduleType }
-				options={ MODULE_TYPE_OPTIONS }
+				options={ moduleTypeOptions }
 				onChange={ ( value ) => {
 					const patch = { moduleType: value };
 					if ( [ 'h1', 'h2', 'h3' ].includes( value ) && ! mod.headingFontSize ) {
@@ -62,7 +70,7 @@ export default function ModuleEditor( { module: mod, updateModule } ) {
 			{ 'quote' === mod.moduleType && <QuoteFields module={ mod } updateModule={ updateModule } /> }
 			{ 'links' === mod.moduleType && <LinksFields module={ mod } updateModule={ updateModule } /> }
 			{ 'logo_grid' === mod.moduleType && <LogoGridFields module={ mod } updateModule={ updateModule } /> }
-			{ 'image' === mod.moduleType && <ImageFields module={ mod } updateModule={ updateModule } /> }
+			{ 'image' === mod.moduleType && <ImageFields module={ mod } updateModule={ updateModule } plainImages={ !! restrict.plainImages } /> }
 			{ 'video' === mod.moduleType && <VideoFields module={ mod } updateModule={ updateModule } /> }
 			{ 'qa' === mod.moduleType && <QaFields module={ mod } updateModule={ updateModule } /> }
 			{ 'faq' === mod.moduleType && <FaqFields module={ mod } updateModule={ updateModule } /> }
@@ -85,88 +93,6 @@ export default function ModuleEditor( { module: mod, updateModule } ) {
 				/>
 			) }
 		</div>
-	);
-}
-
-function FsFwRow( { fsValue, fwValue, fsOptions, onFsChange, onFwChange, children } ) {
-	return (
-		<div style={ { display: 'flex', gap: '12px' } }>
-			<div style={ { flex: 1, minWidth: 0 } }>
-				<SelectControl label={ __( 'Font Size', 'cb-identityjs2026' ) } value={ fsValue } options={ fsOptions } onChange={ onFsChange } />
-			</div>
-			<div style={ { flex: 1, minWidth: 0 } }>
-				<SelectControl label={ __( 'Font Weight', 'cb-identityjs2026' ) } value={ fwValue } options={ FW_OPTIONS } onChange={ onFwChange } />
-			</div>
-			{ children && (
-				<div style={ { flex: 1, minWidth: 0 } } className="cb-identityjs2026-editor-field__color">
-					{ children }
-				</div>
-			) }
-		</div>
-	);
-}
-
-/**
- * Per-heading colour picker — the block editor's own ColorPalette fed by
- * the live theme palette (block-editor settings `colors`, i.e. theme.json,
- * so it follows whatever brand is active with no per-brand list to
- * maintain), tucked inside a swatch-toggle popover so 58 swatches don't
- * take over the module form. The popover deliberately stays open while
- * picking (core's own colour-dropdown behaviour), closing on outside
- * click/Escape via Dropdown itself. Stores the palette SLUG (not the hex),
- * so render.php can use core's own `has-{slug}-color` utility — same
- * mechanism the section-level heading colour already uses, just scoped to
- * one module instead of the whole section (core's utility is !important,
- * so a module colour beats the section colour where both are set, and an
- * empty value inherits as before).
- *
- * @param {Object}   props
- * @param {string}   props.value    Palette slug, or '' for default.
- * @param {Function} props.onChange ( slug ) => void
- */
-function HeadingColorDropdown( { value, onChange } ) {
-	const palette = useSelect(
-		( select ) => select( blockEditorStore ).getSettings().colors || [],
-		[]
-	);
-	const match = palette.find( ( entry ) => entry.slug === value );
-	const color = match ? match.color : undefined;
-
-	return (
-		<>
-			<span className="cb-identityjs2026-editor-field__label">{ __( 'Colour', 'cb-identityjs2026' ) }</span>
-			<Dropdown
-				popoverProps={ { placement: 'bottom-start' } }
-				renderToggle={ ( { isOpen, onToggle } ) => (
-					<Button
-						variant="secondary"
-						onClick={ onToggle }
-						aria-expanded={ isOpen }
-						aria-label={ __( 'Choose heading colour', 'cb-identityjs2026' ) }
-						style={ { width: '100%', justifyContent: 'flex-start', minHeight: '40px', maxWidth: '100%' } }
-					>
-						<ColorIndicator colorValue={ color } />
-						<span style={ { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }>
-							{ match ? match.name || match.slug : __( 'Default', 'cb-identityjs2026' ) }
-						</span>
-					</Button>
-				) }
-				renderContent={ () => (
-					<div style={ { padding: '16px' } }>
-						<ColorPalette
-							colors={ palette }
-							value={ color }
-							onChange={ ( next ) => {
-								const nextMatch = palette.find( ( entry ) => entry.color === next );
-								onChange( nextMatch ? nextMatch.slug : '' );
-							} }
-							disableCustomColors
-							clearable
-						/>
-					</div>
-				) }
-			/>
-		</>
 	);
 }
 
@@ -433,7 +359,7 @@ function LogoGridLogos( { ids, onChange } ) {
 	);
 }
 
-function ImageFields( { module: mod, updateModule } ) {
+function ImageFields( { module: mod, updateModule, plainImages } ) {
 	const url = useSelect(
 		( select ) => {
 			if ( ! mod.imageId ) {
@@ -488,6 +414,7 @@ function ImageFields( { module: mod, updateModule } ) {
 					help={ __( '"Native" + "Contain" caps the image to its own real pixel width so it never upscales.', 'cb-identityjs2026' ) }
 				/>
 			</div>
+			{ ! plainImages && (
 			<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
 				<div className="cb-identityjs2026-radio-inline">
 					<RadioControl
@@ -508,6 +435,7 @@ function ImageFields( { module: mod, updateModule } ) {
 					/>
 				</div>
 			</div>
+			) }
 		</>
 	);
 }

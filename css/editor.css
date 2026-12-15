@@ -284,8 +284,10 @@
  * grid child here it would re-open the same margin-revealing-the-grey-gap
  * bug the block-level catch-all already fixes for everything else.
  */
-.cb-identityjs2026-editor-block > .cb-identityjs2026-editor-field__label {
+.cb-identityjs2026-editor-block > .cb-identityjs2026-editor-field__label,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-editor-field__label {
 	margin-bottom: 0;
+	padding: 0.75rem 1rem;
 }
 
 .cb-identityjs2026-editor-field__control {
@@ -612,6 +614,13 @@
 	background: #fff;
 }
 
+.cb-identityjs2026-content-builder-row-wrap--flush {
+	/* Sits directly in the block shell, whose grey gap would show through a margin. */
+	margin: 0;
+	border-width: 0 0 1px;
+	border-radius: 0;
+}
+
 .cb-identityjs2026-content-builder-row-wrap__header {
 	display: flex;
 	align-items: center;
@@ -695,6 +704,10 @@
 	grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr);
 }
 
+.cb-identityjs2026-row-settings--single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
 .cb-identityjs2026-row-settings--halves {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	margin: 0;
@@ -727,6 +740,84 @@
 
 .cb-identityjs2026-multi-picker .cb-identityjs2026-repeater-field__row > span:nth-child(2) {
 	align-self: center;
+}
+
+/* Repeater text field with a fixed leading glyph (e.g. Jump Links' "#").
+   The glyph is drawn on the control's own field box (label + input, not the
+   help text below), pinned to the input's row. */
+.cb-identityjs2026-repeater-field__prefixed .components-base-control__field {
+	position: relative;
+	margin-bottom: 0;
+}
+
+.cb-identityjs2026-repeater-field__prefixed .components-base-control__field::before {
+	content: var(--cb-prefix);
+	position: absolute;
+	inset-inline-start: 10px;
+	bottom: 0;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	color: #757575;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.cb-identityjs2026-repeater-field__prefixed input[type="text"] {
+	/* !important: the front-end form reset loaded in the editor iframe sets
+	   padding through a long :not() chain that out-ranks any class selector. */
+	padding-inline-start: 24px !important;
+}
+
+/* Small section heading inside a block's edit UI (e.g. Radial Infographic's
+   "Left side" / "Right side"): a quiet band with the same inset as every field.
+   No margins: the shell shows its grey background through any gap between its
+   children. */
+.cb-identityjs2026-editor-block .cb-identityjs2026-editor-subhead {
+	margin: 0;
+	padding: 0.625rem 1rem;
+	background: #f6f7f7;
+	border-block: 1px solid #ddd;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #50575e;
+}
+
+/*
+ * Tidy pass — controls that sit directly in a block's field list but aren't a
+ * BaseControl or .cb-identityjs2026-editor-field card, so they got no inset and
+ * ran hard against the edge of the field group: a standalone radio group, and
+ * a repeater's label, Add button and "maximum reached" note (its rows stay
+ * edge to edge). Same 1rem side inset as every other field; the radio group
+ * and the Add button also get 1rem below. Scoped to direct children of the
+ * block, so nested radios (row settings cells) and nested repeaters (inside a
+ * row) are untouched.
+ */
+.cb-identityjs2026-editor-block > .cb-identityjs2026-radio-inline,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-radio-inline {
+	padding: 0.75rem 1rem 1rem;
+}
+
+.cb-identityjs2026-editor-block > .cb-identityjs2026-radio-inline .components-base-control,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-radio-inline .components-base-control {
+	padding: 0;
+}
+
+.cb-identityjs2026-editor-block > .cb-identityjs2026-repeater-field > .cb-identityjs2026-editor-field__label,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-repeater-field > .cb-identityjs2026-editor-field__label {
+	padding: 0.75rem 1rem 0;
+}
+
+.cb-identityjs2026-editor-block > .cb-identityjs2026-repeater-field > .components-button,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-repeater-field > .components-button {
+	margin: 0.75rem 1rem 1rem;
+}
+
+.cb-identityjs2026-editor-block > .cb-identityjs2026-repeater-field > .cb-identityjs2026-editor-field__help,
+.cb-identityjs2026-editor-block__content > .cb-identityjs2026-repeater-field > .cb-identityjs2026-editor-field__help {
+	margin: 0.75rem 1rem 1rem;
 }
 
 /*# sourceMappingURL=editor.css.map */

@@ -1,0 +1,134 @@
+/*
+ * Accordion — collapsible items on native <details>. Header grid: number |
+ * title (+ subtitle) | chevron; the body is inset to sit under the title, not
+ * the number. Type, colour and padding come from block-wide settings
+ * (--acc-header-pad, --acc-body-pt/pb, fs-/fw- classes). Breakpoints hardcoded
+ * (keep in sync with tokens.config.js): md 768.
+ */
+
+.cb-accordion {
+	--acc-number-col: 2.75rem;
+	--acc-line: color-mix(in srgb, currentColor 35%, transparent);
+	background-color: var(--col-bg);
+	color: var(--col-text);
+}
+
+@media (min-width: 768px) {
+	.cb-accordion {
+		--acc-number-col: 5rem;
+	}
+}
+
+.cb-accordion__inner {
+	padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+	.cb-accordion__inner {
+		padding-inline: var(--space-5);
+	}
+}
+
+.cb-accordion__item {
+	border-block-start: 1px solid var(--acc-line);
+}
+
+.cb-accordion__item:last-child {
+	border-block-end: 1px solid var(--acc-line);
+}
+
+.cb-accordion__header {
+	display: grid;
+	grid-template-columns: var(--acc-number-col) minmax(0, 1fr) auto;
+	align-items: baseline;
+	padding-block: var(--acc-header-pad, 0.75rem);
+	cursor: pointer;
+	list-style: none;
+}
+
+.cb-accordion__header::-webkit-details-marker {
+	display: none;
+}
+
+.cb-accordion__header:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.cb-accordion__number {
+	color: var(--col-accent);
+	font-variant-numeric: tabular-nums;
+}
+
+.cb-accordion__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+@media (min-width: 768px) {
+	.cb-accordion__heading {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--space-4);
+	}
+}
+
+/* Defaults only; the fs-/fw- classes from the block settings win. */
+:where(.cb-accordion__title) {
+	font-size: var(--fs-500);
+	line-height: var(--lh-500);
+	font-weight: var(--fw-semibold);
+}
+
+:where(.cb-accordion__subtitle) {
+	font-size: var(--fs-50);
+	line-height: var(--lh-50);
+	opacity: 0.8;
+}
+
+.cb-accordion__chevron {
+	display: inline-flex;
+	align-self: center;
+	color: var(--col-accent);
+	transition: rotate 0.25s ease;
+}
+
+.cb-accordion__chevron svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.cb-accordion__item[open] > .cb-accordion__header .cb-accordion__chevron {
+	rotate: 180deg;
+}
+
+.cb-accordion__body-inner {
+	padding-block: var(--acc-body-pt, 0.5rem) var(--acc-body-pb, 1.5rem);
+	padding-inline-start: var(--acc-number-col);
+}
+
+/* The embedded row's own padding/gutters are the accordion's, not the page's. */
+.cb-accordion__body-inner .content-builder__row {
+	padding-block: 0;
+}
+
+/* Animated open/close where supported; elsewhere it simply snaps. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (interpolate-size: allow-keywords) {
+		.cb-accordion {
+			interpolate-size: allow-keywords;
+		}
+
+		.cb-accordion__item::details-content {
+			block-size: 0;
+			overflow: clip;
+			transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete;
+		}
+
+		.cb-accordion__item[open]::details-content {
+			block-size: auto;
+		}
+	}
+}

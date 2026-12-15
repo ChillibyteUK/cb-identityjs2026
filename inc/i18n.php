@@ -31,6 +31,8 @@ function cb_identityjs2026_register_pll_strings() {
 	// Media Panel — video hero's unmute/mute toggle button.
 	pll_register_string( 'Media Panel: Unmute', 'Unmute', 'cb-identityjs2026' );
 	pll_register_string( 'Media Panel: Mute', 'Mute', 'cb-identityjs2026' );
+	pll_register_string( 'Jump Links: nav label', 'On this page', 'cb-identityjs2026' );
+	pll_register_string( 'Gantt: scroll region label', 'Timeline', 'cb-identityjs2026' );
 
 	// Footer (footer-identity.php) — hardcoded column titles and colophon.
 	// Rendered via cb_identityjs2026_pll_string(), not esc_html_e(), so they

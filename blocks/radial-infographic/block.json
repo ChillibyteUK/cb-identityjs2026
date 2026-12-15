@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/radial-infographic",
+	"title": "CB Radial Infographic",
+	"category": "cb-identityjs2026",
+	"icon": "marker",
+	"attributes": {
+		"title": { "type": "string", "default": "" },
+		"titleFontSize": { "type": "string", "default": "fs-700" },
+		"titleFontWeight": { "type": "string", "default": "" },
+		"titleColour": { "type": "string", "default": "" },
+		"leftContent": { "type": "string", "default": "" },
+		"leftContentFontSize": { "type": "string", "default": "" },
+		"leftContentFontWeight": { "type": "string", "default": "" },
+		"leftAlign": { "type": "string", "default": "middle" },
+		"centreText": { "type": "string", "default": "" },
+		"items": { "type": "array", "default": [] }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true,
+		"color": {
+			"text": true,
+			"background": true,
+			"gradient": false,
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}

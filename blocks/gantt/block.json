@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cb-identityjs2026/gantt",
+	"title": "CB Gantt",
+	"category": "cb-identityjs2026",
+	"icon": "schedule",
+	"attributes": {
+		"events": { "type": "array", "default": [] },
+		"milestones": { "type": "array", "default": [] },
+		"keys": { "type": "array", "default": [] },
+		"yearColour": { "type": "string", "default": "" },
+		"footnote": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"anchor": true,
+		"className": true,
+		"align": true,
+		"color": {
+			"text": true,
+			"background": true,
+			"gradient": false,
+			"__experimentalSkipSerialization": true
+		}
+	},
+	"editorScript": "file:./build/index.js",
+	"render": "file:./render.php"
+}
