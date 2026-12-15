@@ -6588,7 +6588,6 @@ select {
 .radial-infographic {
 	background-color: var(--col-bg);
 	color: var(--col-text);
-	padding-block: var(--space-5);
 }
 
 .radial-infographic__inner {
