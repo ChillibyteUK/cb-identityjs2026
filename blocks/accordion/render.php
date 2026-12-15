@@ -42,8 +42,8 @@ $allowed = static function ( $value, array $choices, $fallback ) {
 	return in_array( $value, $choices, true ) ? $value : $fallback;
 };
 $header_pad = $allowed( $attributes['headerPadding'] ?? 0.75, array( 0.5, 0.75, 1.0, 1.5 ), 0.75 );
-$body_top   = $allowed( $attributes['bodyPaddingTop'] ?? 0.5, array( 0.0, 0.5, 1.0, 1.5 ), 0.5 );
-$body_bot   = $allowed( $attributes['bodyPaddingBottom'] ?? 1.5, array( 1.0, 1.5, 2.0, 3.0 ), 1.5 );
+$body_top   = $allowed( $attributes['bodyPaddingTop'] ?? 1.5, array( 0.0, 0.5, 1.0, 1.5, 2.0 ), 1.5 );
+$body_bot   = $allowed( $attributes['bodyPaddingBottom'] ?? 3, array( 1.0, 1.5, 2.0, 3.0, 4.0 ), 3.0 );
 
 // Colours: same handling as Content Builder — a palette background with a
 // digit under 600 is a light surface (dark lines + dark text); anything else,

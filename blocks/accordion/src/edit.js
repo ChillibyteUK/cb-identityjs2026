@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
-import { TextControl, RadioControl, Button } from '@wordpress/components';
+import { TextControl, SelectControl, RadioControl, Button } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import EditorBlockShell from '../../_shared/EditorBlockShell';
 import { FsFwRow, HeadingColorDropdown } from '../../_shared/TypographyFields';
@@ -127,6 +127,22 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		<EditorBlockShell blockProps={ blockProps } clientId={ clientId } title="CB Accordion" textDomain="cb-identityjs2026">
 			<h4 className="cb-identityjs2026-editor-subhead">{ __( 'Items', 'cb-identityjs2026' ) }</h4>
 
+			<div className="cb-identityjs2026-row-settings" style={ { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' } }>
+				<div>
+					<SelectControl label={ __( 'Title size', 'cb-identityjs2026' ) } value={ titleFontSize } options={ HEADING_FS_OPTIONS } onChange={ ( value ) => setAttributes( { titleFontSize: value } ) } />
+				</div>
+				<div>
+					<SelectControl label={ __( 'Title weight', 'cb-identityjs2026' ) } value={ titleFontWeight } options={ withDefault( FW_OPTIONS ) } onChange={ ( value ) => setAttributes( { titleFontWeight: value } ) } />
+				</div>
+				<div>
+					<SelectControl label={ __( 'Subtitle size', 'cb-identityjs2026' ) } value={ subtitleFontSize } options={ [ { label: 'fs-50', value: 'fs-50' }, ...TEXT_FS_OPTIONS ] } onChange={ ( value ) => setAttributes( { subtitleFontSize: value } ) } />
+				</div>
+				<div>
+					<SelectControl label={ __( 'Subtitle weight', 'cb-identityjs2026' ) } value={ subtitleFontWeight } options={ withDefault( FW_OPTIONS ) } onChange={ ( value ) => setAttributes( { subtitleFontWeight: value } ) } />
+				</div>
+			</div>
+			<p className="cb-identityjs2026-editor-field__help">{ __( 'Title and subtitle type applies to every item.', 'cb-identityjs2026' ) }</p>
+
 			{ items.map( ( item, index ) => (
 				<ItemEditor
 					key={ item.id }
@@ -158,26 +174,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				<HeadingColorDropdown value={ accentColour } onChange={ ( value ) => setAttributes( { accentColour: value } ) } />
 			</FsFwRow>
 
-			<div className="cb-identityjs2026-editor-field__label">{ __( 'Title', 'cb-identityjs2026' ) }</div>
-			<FsFwRow
-				fsValue={ titleFontSize }
-				fwValue={ titleFontWeight }
-				fsOptions={ HEADING_FS_OPTIONS }
-				fwOptions={ withDefault( FW_OPTIONS ) }
-				onFsChange={ ( value ) => setAttributes( { titleFontSize: value } ) }
-				onFwChange={ ( value ) => setAttributes( { titleFontWeight: value } ) }
-			/>
-
-			<div className="cb-identityjs2026-editor-field__label">{ __( 'Subtitle', 'cb-identityjs2026' ) }</div>
-			<FsFwRow
-				fsValue={ subtitleFontSize }
-				fwValue={ subtitleFontWeight }
-				fsOptions={ [ { label: 'fs-50', value: 'fs-50' }, ...TEXT_FS_OPTIONS ] }
-				fwOptions={ withDefault( FW_OPTIONS ) }
-				onFsChange={ ( value ) => setAttributes( { subtitleFontSize: value } ) }
-				onFwChange={ ( value ) => setAttributes( { subtitleFontWeight: value } ) }
-			/>
-
 			<div className="cb-identityjs2026-row-settings" style={ { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' } }>
 				<div className="cb-identityjs2026-radio-inline">
 					<RadioControl
@@ -191,7 +187,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<RadioControl
 						label={ __( 'Content Padding Top (rem)', 'cb-identityjs2026' ) }
 						selected={ String( bodyPaddingTop ) }
-						options={ radioOptions( [ 0, 0.5, 1, 1.5 ] ) }
+						options={ radioOptions( [ 0, 0.5, 1, 1.5, 2 ] ) }
 						onChange={ ( value ) => setAttributes( { bodyPaddingTop: Number( value ) } ) }
 					/>
 				</div>
@@ -199,7 +195,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<RadioControl
 						label={ __( 'Content Padding Bottom (rem)', 'cb-identityjs2026' ) }
 						selected={ String( bodyPaddingBottom ) }
-						options={ radioOptions( [ 1, 1.5, 2, 3 ] ) }
+						options={ radioOptions( [ 1, 1.5, 2, 3, 4 ] ) }
 						onChange={ ( value ) => setAttributes( { bodyPaddingBottom: Number( value ) } ) }
 					/>
 				</div>

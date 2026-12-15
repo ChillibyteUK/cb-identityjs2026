@@ -15,8 +15,8 @@
 		"subtitleFontWeight": { "type": "string", "default": "" },
 		"accentColour": { "type": "string", "default": "" },
 		"headerPadding": { "type": "number", "default": 0.75 },
-		"bodyPaddingTop": { "type": "number", "default": 0.5 },
-		"bodyPaddingBottom": { "type": "number", "default": 1.5 }
+		"bodyPaddingTop": { "type": "number", "default": 1.5 },
+		"bodyPaddingBottom": { "type": "number", "default": 3 }
 	},
 	"supports": {
 		"anchor": true,
