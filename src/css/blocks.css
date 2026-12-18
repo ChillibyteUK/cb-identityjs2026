@@ -1108,8 +1108,41 @@
 	overflow-wrap: break-word;
 }
 
-.content-builder--has-background-image {
+.content-builder--has-background-image,
+.content-builder--has-background-video {
 	overflow: hidden;
+}
+
+/* Background video: covers the section, above any background image (which then
+   acts as its poster), below the rows. */
+.content-builder__bg-video {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	container-type: size;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.content-builder__bg-video-frame {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	width: max(100cqw, calc(100cqh * 16 / 9));
+	height: max(100cqh, calc(100cqw * 9 / 16));
+	border: 0;
+	transform: translate(-50%, -50%);
+}
+
+/* Optional tint so text stays legible over bright footage. */
+.content-builder__bg-overlay {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--col-bg) 60%, transparent);
+}
+
+[dir="rtl"] .content-builder__bg-video-frame {
+	transform: translate(50%, -50%);
 }
 
 .content-builder--has-background-image::before {

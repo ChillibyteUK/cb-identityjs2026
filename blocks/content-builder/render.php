@@ -95,6 +95,21 @@ if ( $text_slug ) {
 	$style_declarations[] = sprintf( '--content-builder-heading-color: var(--wp--preset--color--%s);', esc_attr( $text_slug ) );
 }
 
+// Background video: a Vimeo ID (a pasted vimeo.com URL, or "id/hash" for unlisted videos, is
+// also understood). Plays muted, looping, autoplaying behind the rows, covering the section.
+$background_vimeo      = '';
+$background_vimeo_hash = '';
+if ( preg_match( '/(\d{5,})(?:\/([a-f0-9]{6,}))?/i', (string) ( $attributes['backgroundVimeoId'] ?? '' ), $vimeo_match ) ) {
+	$background_vimeo      = $vimeo_match[1];
+	$background_vimeo_hash = $vimeo_match[2] ?? '';
+	// The Privacy Hash field wins over a hash pasted into the ID field.
+	$hash_field = trim( (string) ( $attributes['backgroundVimeoHash'] ?? '' ) );
+	if ( preg_match( '/^[a-f0-9]{6,}$/i', $hash_field ) ) {
+		$background_vimeo_hash = $hash_field;
+	}
+	$section_classes[]     = 'content-builder--has-background-video';
+}
+
 $background_url = $background_image_id ? wp_get_attachment_image_url( $background_image_id, 'full' ) : '';
 if ( $background_url ) {
 	$style_declarations[] = sprintf( '--_bg-url: url(%s);', esc_url_raw( $background_url ) );
@@ -118,6 +133,14 @@ list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $at
 	<?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() already escapes. ?>
 	<?php echo $section_style ? 'style="' . esc_attr( $section_style ) . '"' : ''; ?>
 >
+	<?php if ( $background_vimeo ) : ?>
+		<div class="content-builder__bg-video" aria-hidden="true">
+			<iframe class="content-builder__bg-video-frame" src="<?php echo esc_url( cb_identityjs2026_vimeo_src( $background_vimeo, $background_vimeo_hash, 'background' ) ); ?>" title="" tabindex="-1" loading="lazy" frameborder="0" allow="autoplay; fullscreen"></iframe>
+			<?php if ( ! empty( $attributes['backgroundOverlay'] ) ) : ?>
+				<div class="content-builder__bg-overlay"></div>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
 	<div class="id-container">
 		<?php foreach ( $rows as $row ) { cb_identityjs2026_content_builder_render_row( $row ); } ?>
 	</div>

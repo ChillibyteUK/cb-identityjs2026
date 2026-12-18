@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
-import { Button } from '@wordpress/components';
+import { Button, TextControl, ToggleControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import EditorBlockShell from '../../_shared/EditorBlockShell';
@@ -22,7 +22,7 @@ import { emptyRow } from './constants';
  * colour logic (see render.php).
  */
 export default function Edit({ attributes, setAttributes, clientId }) {
-	const { rows, backgroundImageId } = attributes;
+	const { rows, backgroundImageId, backgroundVimeoId, backgroundVimeoHash, backgroundOverlay } = attributes;
 	const blockProps = useBlockProps({ className: 'container cb-identityjs2026-editor-block' });
 	const backgroundUrl = useSelect(
 		(select) => {
@@ -70,6 +70,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 	return (
 		<EditorBlockShell blockProps={blockProps} clientId={clientId} title="CB Content Builder" textDomain="cb-identityjs2026">
+			<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
 			<div className="cb-identityjs2026-editor-field">
 				<label className="cb-identityjs2026-editor-field__label">{__('Background Image', 'cb-identityjs2026')}</label>
 				<MediaUploadCheck>
@@ -101,6 +102,37 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				<p className="cb-identityjs2026-editor-field__help">
 					{__('Optional — a parallax cover image behind every row. Override the divider-line colour from Colour in the block’s own Settings sidebar.', 'cb-identityjs2026')}
 				</p>
+			</div>
+			<div className="cb-identityjs2026-row-settings" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+				<div>
+					<TextControl
+						label={__('Vimeo ID', 'cb-identityjs2026')}
+						value={backgroundVimeoId}
+						onChange={(value) => setAttributes({ backgroundVimeoId: value })}
+					/>
+				</div>
+				<div>
+					<TextControl
+						label={__('Privacy hash', 'cb-identityjs2026')}
+						value={backgroundVimeoHash}
+						onChange={(value) => setAttributes({ backgroundVimeoHash: value })}
+					/>
+				</div>
+				<div>
+					<span className="components-base-control__label cb-identityjs2026-editor-field__label">{__('Overlay', 'cb-identityjs2026')}</span>
+					<div style={{ minHeight: '40px', display: 'flex', alignItems: 'center' }}>
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={__('Dark tint', 'cb-identityjs2026')}
+							checked={!!backgroundOverlay}
+							onChange={(value) => setAttributes({ backgroundOverlay: value })}
+						/>
+					</div>
+				</div>
+				<p className="cb-identityjs2026-editor-field__help" style={{ gridColumn: '1 / -1' }}>
+					{__('Optional background video: muted, looping, covering the section (no parallax), over the image, which then shows as its poster. The hash is only for unlisted videos. Overlay adds a dark tint for legibility.', 'cb-identityjs2026')}
+				</p>
+			</div>
 			</div>
 
 			{rows.map((row, index) => (
