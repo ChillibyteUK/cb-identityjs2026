@@ -5193,8 +5193,6 @@
 .stat-block {
 	position: relative;
 	background-color: var(--col-bg);
-	border-block-start: 1px solid rgba(255, 255, 255, 0.1);
-	border-block-end: 1px solid rgba(255, 255, 255, 0.4);
 	isolation: isolate;
 	overflow: hidden;
 }

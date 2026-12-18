@@ -45,7 +45,8 @@ $layout               = in_array( $layout_attr, array( 'column', 'columns-below'
 // Both counter-card layouts share fields/markup; `columns-below` only moves the intro under the stat (CSS/DOM order).
 $is_column            = 'stack' !== $layout;
 $intro_below          = 'columns-below' === $layout;
-$pre_title            = $attributes['preTitle'] ?? '';
+// Trimmed: a stray space or newline left in the field must not render an empty (but padded, bordered) bar.
+$pre_title            = trim( wp_strip_all_tags( (string) ( $attributes['preTitle'] ?? '' ) ) );
 $background_image_id  = absint( $attributes['backgroundImageId'] ?? 0 );
 $stats                = is_array( $attributes['stats'] ?? null ) ? $attributes['stats'] : array();
 $cta_message          = $attributes['ctaMessage'] ?? '';
@@ -102,7 +103,7 @@ if ( $style_parts ) {
 list( $instance_id, $wrapper_attributes ) = cb_identityjs2026_block_wrapper( $attributes, 'stat-block-', $wrapper_args );
 ?>
 <section <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() already escapes. ?>>
-	<?php if ( $pre_title ) : ?>
+	<?php if ( '' !== $pre_title ) : ?>
 		<div class="stat-block__pre-title">
 			<div class="id-container"><?php echo esc_html( $pre_title ); ?></div>
 		</div>
