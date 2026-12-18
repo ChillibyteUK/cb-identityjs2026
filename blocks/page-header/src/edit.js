@@ -1,5 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, RichText, MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
+import { FsFwRow } from '../../_shared/TypographyFields';
+import { HEADING_FS_OPTIONS, FW_OPTIONS } from '../../content-builder/src/constants';
 import { TextControl, TextareaControl, SelectControl, RadioControl, Button } from '@wordpress/components';
 
 /**
@@ -43,6 +45,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		title,
 		introText,
 		introTextFontSize,
+		titleFontSize,
+		titleFontWeight,
 		animatedTitle,
 		headerVariant,
 		secondaryPanelType,
@@ -191,6 +195,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</div>
 				) }
 			</div>
+
+			{ isVideo && ! titleArtworkUrl && (
+				<div className="cb-identityjs2026-editor-field">
+					<FsFwRow
+						fsValue={ titleFontSize }
+						fwValue={ titleFontWeight }
+						fsOptions={ [ { label: 'Default', value: '' }, ...HEADING_FS_OPTIONS ] }
+						fwOptions={ [ { label: 'Default', value: '' }, ...FW_OPTIONS ] }
+						onFsChange={ ( value ) => setAttributes( { titleFontSize: value } ) }
+						onFwChange={ ( value ) => setAttributes( { titleFontWeight: value } ) }
+					/>
+				</div>
+			) }
 
 			<div className="cb-identityjs2026-editor-field">
 				<label className="cb-identityjs2026-editor-field__label">{ __( 'Intro Text', 'cb-identityjs2026' ) }</label>

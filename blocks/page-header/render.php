@@ -99,6 +99,11 @@ $is_about                = 'about-hero' === $header_variant;
 $is_video                = 'video' === $header_variant;
 $vimeo_id                = trim( (string) ( $attributes['vimeoId'] ?? '' ) );
 $vimeo_hash              = trim( (string) ( $attributes['vimeoHash'] ?? '' ) );
+// Video Header h1 size / weight (fs-N / fw-name classes, same values as Content Builder); blank = CSS default.
+$video_title_classes     = trim(
+	( preg_match( '/^fs-\d+$/', (string) ( $attributes['titleFontSize'] ?? '' ) ) ? $attributes['titleFontSize'] : '' ) . ' ' .
+	( preg_match( '/^fw-[a-z]+$/', (string) ( $attributes['titleFontWeight'] ?? '' ) ) ? $attributes['titleFontWeight'] : '' )
+);
 $title_artwork_id        = absint( $attributes['titleArtworkId'] ?? 0 );
 // The artwork only counts if its image still exists: the h1 text is hidden only when
 // the artwork is really there to show (a deleted attachment must not leave a blank title).
@@ -186,7 +191,7 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 							<?php echo $title_artwork_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</h1>
 					<?php else : ?>
-						<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
+						<h1 class="page-header__video-title hero-animate <?php echo esc_attr( $video_title_classes ); ?>"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
 					<?php endif; ?>
 				<?php endif; ?>
 				<?php if ( $intro_text ) : ?>

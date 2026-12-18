@@ -9,6 +9,8 @@
 		"title": { "type": "string", "default": "" },
 		"introText": { "type": "string", "default": "" },
 		"introTextFontSize": { "type": "string", "default": "" },
+		"titleFontSize": { "type": "string", "default": "" },
+		"titleFontWeight": { "type": "string", "default": "" },
 		"animatedTitle": { "type": "string", "default": "" },
 		"headerVariant": { "type": "string", "default": "default" },
 		"secondaryPanelType": { "type": "string", "default": "none" },
