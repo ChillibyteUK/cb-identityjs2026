@@ -29,17 +29,6 @@
 	text-wrap: balance;
 }
 
-/* Matches travel's h2: capped at 80vw on mobile, 50% from md. */
-.nav-cards__heading {
-	width: 80vw;
-}
-
-@media (min-width: 768px) {
-	.nav-cards__heading {
-		width: 50%;
-	}
-}
-
 .nav-cards__row {
 	display: grid;
 	grid-template-columns: 1fr;
@@ -92,6 +81,14 @@
 
 .nav-cards__intro-title[hidden] {
 	display: none;
+}
+
+/* With a panel title showing, a rule sits between it and the description, as in
+   travel's business-travel nav: 50% tint, description capped at 34rem. */
+.nav-cards__intro-title:not([hidden]) + .nav-cards__intro-text {
+	max-width: 34rem;
+	padding-block-start: 0.75em;
+	border-block-start: 1px solid color-mix(in srgb, currentColor 50%, transparent);
 }
 
 .nav-cards__intro-text {

@@ -14,6 +14,11 @@
 defined( 'ABSPATH' ) || exit;
 
 $title       = trim( (string) ( $attributes['title'] ?? '' ) );
+// Main title size / weight: fs-N / fw-name classes (same values as Content Builder); blank = the h2 default.
+$title_classes = trim(
+	( preg_match( '/^fs-\d+$/', (string) ( $attributes['titleFontSize'] ?? '' ) ) ? $attributes['titleFontSize'] : '' ) . ' ' .
+	( preg_match( '/^fw-[a-z]+$/', (string) ( $attributes['titleFontWeight'] ?? '' ) ) ? $attributes['titleFontWeight'] : '' )
+);
 $placeholder = trim( (string) ( $attributes['placeholder'] ?? '' ) );
 $cards       = array_values(
 	array_filter(
@@ -43,7 +48,7 @@ $wrapper_attributes = get_block_wrapper_attributes( array( 'class' => implode( '
 <section <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() already escapes. ?>>
 	<div class="id-container nav-cards__inner">
 		<?php if ( $title ) : ?>
-			<h2 class="nav-cards__heading"><?php echo esc_html( $title ); ?></h2>
+			<h2 class="nav-cards__heading <?php echo esc_attr( $title_classes ); ?>"><?php echo esc_html( $title ); ?></h2>
 		<?php endif; ?>
 		<div class="nav-cards__row">
 			<div class="nav-cards__intro">

@@ -7,6 +7,8 @@
 	"icon": "screenoptions",
 	"attributes": {
 		"title": { "type": "string", "default": "" },
+		"titleFontSize": { "type": "string", "default": "" },
+		"titleFontWeight": { "type": "string", "default": "" },
 		"placeholder": { "type": "string", "default": "" },
 		"cards": { "type": "array", "default": [] }
 	},

@@ -3,6 +3,8 @@ import { useBlockProps } from '@wordpress/block-editor';
 import { TextControl, TextareaControl } from '@wordpress/components';
 import EditorBlockShell from '../../_shared/EditorBlockShell';
 import RepeaterField from '../../_shared/RepeaterField';
+import { FsFwRow } from '../../_shared/TypographyFields';
+import { HEADING_FS_OPTIONS, FW_OPTIONS } from '../../content-builder/src/constants';
 
 /**
  * Ported in spirit from cb-identitygroup2026's cb-solutions-nav (which built
@@ -19,7 +21,7 @@ const CARD_FIELDS = [
 ];
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { title, placeholder, cards } = attributes;
+	const { title, titleFontSize, titleFontWeight, placeholder, cards } = attributes;
 	const blockProps = useBlockProps( { className: 'container cb-identityjs2026-editor-block' } );
 
 	return (
@@ -29,6 +31,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				value={ title }
 				onChange={ ( value ) => setAttributes( { title: value } ) }
 			/>
+			<div className="cb-identityjs2026-editor-field">
+				<FsFwRow
+					fsValue={ titleFontSize }
+					fwValue={ titleFontWeight }
+					fsOptions={ [ { label: 'Default', value: '' }, ...HEADING_FS_OPTIONS ] }
+					fwOptions={ [ { label: 'Default', value: '' }, ...FW_OPTIONS ] }
+					onFsChange={ ( value ) => setAttributes( { titleFontSize: value } ) }
+					onFwChange={ ( value ) => setAttributes( { titleFontWeight: value } ) }
+				/>
+			</div>
 			<TextareaControl
 				label={ __( 'Default Placeholder Text', 'cb-identityjs2026' ) }
 				value={ placeholder }
