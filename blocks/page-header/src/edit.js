@@ -45,6 +45,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		title,
 		introText,
 		introTextFontSize,
+		eyebrow,
+		eyebrowSpace,
 		titleFontSize,
 		titleFontWeight,
 		animatedTitle,
@@ -144,6 +146,27 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								{ label: '15%', value: '15' },
 							] }
 							onChange={ ( value ) => setAttributes( { videoPadding: Number( value ) } ) }
+						/>
+					</div>
+				</div>
+			) }
+
+			{ isVideo && (
+				<div className="cb-identityjs2026-row-settings cb-identityjs2026-row-settings--halves">
+					<div>
+						<TextControl
+							label={ __( 'Eyebrow', 'cb-identityjs2026' ) }
+							value={ eyebrow }
+							help={ __( 'Optional small label above the title.', 'cb-identityjs2026' ) }
+							onChange={ ( value ) => setAttributes( { eyebrow: value } ) }
+						/>
+					</div>
+					<div className="cb-identityjs2026-radio-inline">
+						<RadioControl
+							label={ __( 'Space below eyebrow (rem)', 'cb-identityjs2026' ) }
+							selected={ String( eyebrowSpace ) }
+							options={ [ '0', '1.5', '3', '5' ].map( ( value ) => ( { label: value, value } ) ) }
+							onChange={ ( value ) => setAttributes( { eyebrowSpace: Number( value ) } ) }
 						/>
 					</div>
 				</div>

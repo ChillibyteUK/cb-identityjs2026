@@ -4441,6 +4441,17 @@
 	font-weight: var(--fw-semibold);
 }
 
+.page-header__eyebrow {
+	/* Same look as Section Title (the signpost header): small uppercase accent label. */
+	margin: 0;
+	color: var(--col-accent);
+	font-family: var(--ff-body);
+	font-size: var(--fs-section-title);
+	font-weight: var(--fw-regular);
+	line-height: 1;
+	text-transform: uppercase;
+}
+
 .page-header__video-intro {
 	color: var(--col-text);
 }

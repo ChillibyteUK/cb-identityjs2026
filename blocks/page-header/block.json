@@ -9,6 +9,8 @@
 		"title": { "type": "string", "default": "" },
 		"introText": { "type": "string", "default": "" },
 		"introTextFontSize": { "type": "string", "default": "" },
+		"eyebrow": { "type": "string", "default": "" },
+		"eyebrowSpace": { "type": "number", "default": 1.5 },
 		"titleFontSize": { "type": "string", "default": "" },
 		"titleFontWeight": { "type": "string", "default": "" },
 		"animatedTitle": { "type": "string", "default": "" },

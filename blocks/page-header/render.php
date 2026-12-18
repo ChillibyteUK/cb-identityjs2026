@@ -104,6 +104,9 @@ $video_title_classes     = trim(
 	( preg_match( '/^fs-\d+$/', (string) ( $attributes['titleFontSize'] ?? '' ) ) ? $attributes['titleFontSize'] : '' ) . ' ' .
 	( preg_match( '/^fw-[a-z]+$/', (string) ( $attributes['titleFontWeight'] ?? '' ) ) ? $attributes['titleFontWeight'] : '' )
 );
+// Video Header eyebrow (small uppercase accent label above the title) and the gap below it, in rem.
+$eyebrow                 = trim( wp_strip_all_tags( (string) ( $attributes['eyebrow'] ?? '' ) ) );
+$eyebrow_space           = in_array( (float) ( $attributes['eyebrowSpace'] ?? 1.5 ), array( 0.0, 1.5, 3.0, 5.0 ), true ) ? (float) $attributes['eyebrowSpace'] : 1.5;
 $title_artwork_id        = absint( $attributes['titleArtworkId'] ?? 0 );
 // The artwork only counts if its image still exists: the h1 text is hidden only when
 // the artwork is really there to show (a deleted attachment must not leave a blank title).
@@ -183,6 +186,9 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 		<div class="page-header__video-gradient" aria-hidden="true"></div>
 		<div class="id-container page-header__video-container">
 			<div class="page-header__video-panel">
+				<?php if ( '' !== $eyebrow ) : ?>
+					<p class="page-header__eyebrow hero-animate" style="margin-block-end:<?php echo esc_attr( $eyebrow_space ); ?>rem"><?php echo esc_html( $eyebrow ); ?></p>
+				<?php endif; ?>
 				<?php if ( $title ) : ?>
 					<?php if ( $title_artwork_html ) : ?>
 						<?php // Registered-trademark lockup: the supplied artwork is shown as-is (never re-typeset, so tracking/leading/kerning are exact). The Title stays the real, crawlable <h1> text, visually hidden; the image is aria-hidden so it isn't announced twice. ?>
