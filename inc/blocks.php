@@ -52,6 +52,15 @@ function cb_identityjs2026_core_block_type_args( $args, $name ) {
 		$args['render_callback'] = 'cb_identityjs2026_wrap_block_in_container';
 	}
 
+	// Spacer: background colour (and gradient), as in the legacy themes, so a spacer can be a coloured band.
+	if ( 'core/spacer' === $name ) {
+		$args['supports']['color'] = array(
+			'background' => true,
+			'text'       => false,
+			'gradients'  => true,
+		);
+	}
+
 	return $args;
 }
 add_filter( 'register_block_type_args', 'cb_identityjs2026_core_block_type_args', 10, 2 );
