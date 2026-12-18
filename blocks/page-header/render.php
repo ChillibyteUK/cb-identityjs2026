@@ -100,6 +100,9 @@ $is_video                = 'video' === $header_variant;
 $vimeo_id                = trim( (string) ( $attributes['vimeoId'] ?? '' ) );
 $vimeo_hash              = trim( (string) ( $attributes['vimeoHash'] ?? '' ) );
 $title_artwork_id        = absint( $attributes['titleArtworkId'] ?? 0 );
+// The artwork only counts if its image still exists: the h1 text is hidden only when
+// the artwork is really there to show (a deleted attachment must not leave a blank title).
+$title_artwork_html      = $title_artwork_id ? wp_get_attachment_image( $title_artwork_id, 'full', false, array( 'class' => 'page-header__video-artwork', 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'eager' ) ) : '';
 $about_has_image         = $is_about && $background_url && 'full' === $background_scope;
 $plain_has_image         = $is_plain && $background_url && 'full' === $background_scope;
 // The plain variant draws its own parallax image (below), not the fixed full-scope one.
@@ -176,11 +179,11 @@ $panel_style_attr = $background_is_secondary ? ' style="' . esc_attr( '--panel-b
 		<div class="id-container page-header__video-container">
 			<div class="page-header__video-panel">
 				<?php if ( $title ) : ?>
-					<?php if ( $title_artwork_id ) : ?>
+					<?php if ( $title_artwork_html ) : ?>
 						<?php // Registered-trademark lockup: the supplied artwork is shown as-is (never re-typeset, so tracking/leading/kerning are exact). The Title stays the real, crawlable <h1> text, visually hidden; the image is aria-hidden so it isn't announced twice. ?>
 						<h1 class="page-header__video-title page-header__video-title--artwork hero-animate">
 							<span class="visually-hidden"><?php echo esc_html( preg_replace( '/\s*[\r\n]+\s*/', ' ', $title ) ); ?></span>
-							<?php echo wp_get_attachment_image( $title_artwork_id, 'full', false, array( 'class' => 'page-header__video-artwork', 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<?php echo $title_artwork_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</h1>
 					<?php else : ?>
 						<h1 class="page-header__video-title hero-animate"><?php echo wp_kses_post( nl2br( esc_html( $title ) ) ); ?></h1>
