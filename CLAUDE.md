@@ -395,7 +395,7 @@ it with `rm_block.sh`.
 
 Shortcodes: `[contact_email]` (antispambot mailto from settings),
 `[social_icons]`, `[cb_button url text target]` (a lone `.id-button` link),
-`[spc 1]` (fixed-height spacer in rem, for Content Builder text modules),
+`[spc 1]` (fixed-height spacer in rem, for Content Builder text modules), `[svh 20]` (same, in % of viewport height),
 `[service_parents]`, `[block_usage_table]` (QA).
 
 `inc/utilities.php` is project-agnostic and safe to lift into other projects
